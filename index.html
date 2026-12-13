@@ -1,0 +1,48 @@
+!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plattenapp</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <h1>Meine Platten</h1>
+
+  <form id="login">
+    <input id="email" type="email" placeholder="E-Mail" required>
+    <input id="passwort" type="password" placeholder="Passwort" required>
+    <button>Einloggen</button>
+  </form>
+
+<section id="app" hidden>
+    <p id="laeuft"></p>
+    <form id="neu">
+      <input id="titel" placeholder="Albumtitel" required>
+      <input id="kuenstler" placeholder="Künstler" required>
+      <input id="jahr" type="number" placeholder="Jahr">
+      <button>Hinzufügen</button>
+    </form>
+    <ul id="liste"></ul>
+    
+     <h2>Monats-Recap</h2>
+    <p>
+      <button id="monat-zurueck">◀</button>
+      <strong id="monat-name"></strong>
+      <button id="monat-vor">▶</button>
+    </p>
+    <div id="recap"></div>
+  </section>
+
+  <form id="suche">
+      <input id="such-kuenstler" placeholder="Künstler">
+      <input id="such-album" placeholder="Album">
+      <button>Suchen</button>
+    </form>
+    <ul id="treffer"></ul>
+
+  <p id="ausgabe"></p>
+
+  <script src="app.js"></script>
+</body>
+</html>

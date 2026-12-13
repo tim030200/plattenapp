@@ -1,0 +1,348 @@
+
+const db = supabase.createClient(
+  "https://zirboqrqjwmvnxumhvsw.supabase.co",
+  "sb_publishable_yI_C0wGapD53bbDtzY66Wg_tzZw1R5g"
+);
+
+const login = document.getElementById("login");
+const ausgabe = document.getElementById("ausgabe");
+const app = document.getElementById("app");
+const neu = document.getElementById("neu");
+const liste = document.getElementById("liste");
+const suche = document.getElementById("suche");
+const treffer = document.getElementById("treffer");
+
+
+// ---------- Login ----------
+
+// Beim Start prüfen: Bin ich schon eingeloggt?
+db.auth.getSession().then(({ data }) => {
+  if (data.session) zeigeApp();
+});
+
+login.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const { error } = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value,
+    password: document.getElementById("passwort").value,
+  });
+  if (error) {
+    ausgabe.textContent = "Fehler: " + error.message;
+  } else {
+    zeigeApp();
+  }
+});
+
+function zeigeApp() {
+  login.hidden = true;
+  app.hidden = false;
+  ausgabe.textContent = "";
+  ladePlatten();
+}
+
+
+// ---------- Sammlung anzeigen ----------
+
+async function ladePlatten() {
+     ladeLaeuftGerade();
+     ladeRecap();
+  const { data, error } = await db
+    .from("platten")
+    .select("*, hoerungen(count)")
+    .order("kuenstler");
+  if (error) {
+    ausgabe.textContent = "Fehler: " + error.message;
+    return;
+  }
+
+  liste.innerHTML = "";
+  for (const platte of data) {
+    const karte = document.createElement("details");
+    const kopf = document.createElement("summary");
+
+    if (platte.mbid) {
+      const cover = document.createElement("img");
+      cover.src = "https://coverartarchive.org/release/" + platte.mbid + "/front-250";
+      cover.width = 60;
+      cover.onerror = () => cover.remove();
+      kopf.append(cover);
+    }
+    let text = platte.kuenstler + " – " + platte.titel;
+    if (platte.jahr) text += " (" + platte.jahr + ")";
+    const anzahl = platte.hoerungen[0]?.count || 0;
+    text += " · " + anzahl + "× gehört";
+    kopf.append(text);
+    const auflegen = document.createElement("button");
+    auflegen.textContent = "▶ Auflegen";
+    auflegen.addEventListener("click", (event) => {
+      event.preventDefault(); // sonst klappt das Album auf
+      legeAuf(platte);
+    });
+    kopf.append(auflegen);
+    karte.append(kopf);
+
+    const songliste = document.createElement("ul");
+    for (const song of platte.songs || []) {
+      const link = document.createElement("a");
+      link.href = "https://music.apple.com/de/search?term="
+        + encodeURIComponent(platte.kuenstler + " " + song.titel);
+      link.target = "_blank";
+      link.textContent = song.nr + "  " + song.titel + "  " + dauer(song.laenge);
+      const zeile = document.createElement("li");
+      zeile.append(link);
+      songliste.append(zeile);
+    }
+    karte.append(songliste);
+
+    const loeschen = document.createElement("button");
+    loeschen.textContent = "Löschen";
+    loeschen.addEventListener("click", () => loeschePlatte(platte));
+    karte.append(loeschen);
+
+    const eintrag = document.createElement("li");
+    eintrag.append(karte);
+    liste.append(eintrag);
+  }
+}
+
+// Macht aus Millisekunden "3:45"
+function dauer(ms) {
+  if (!ms) return "";
+  const sekunden = Math.round(ms / 1000);
+  return Math.floor(sekunden / 60) + ":" + String(sekunden % 60).padStart(2, "0");
+}
+
+
+// ---------- Platte von Hand hinzufügen ----------
+
+neu.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const jahr = document.getElementById("jahr").value;
+  const { error } = await db.from("platten").insert({
+    titel: document.getElementById("titel").value,
+    kuenstler: document.getElementById("kuenstler").value,
+    jahr: jahr ? Number(jahr) : null,
+  });
+  if (error) {
+    ausgabe.textContent = "Fehler: " + error.message;
+    return;
+  }
+  neu.reset();
+  ladePlatten();
+});
+
+
+// ---------- Suche bei MusicBrainz ----------
+
+suche.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const album = document.getElementById("such-album").value;
+  const kuenstler = document.getElementById("such-kuenstler").value;
+
+  const teile = [];
+  if (album) teile.push("release:(" + album + ")");
+  if (kuenstler) teile.push("artist:(" + kuenstler + ")");
+  if (teile.length === 0) return; // beide Felder leer: nichts tun
+  const anfrage = teile.join(" AND ");
+  const url = "https://musicbrainz.org/ws/2/release/?fmt=json&limit=25&query="
+    + encodeURIComponent(anfrage);
+
+  treffer.textContent = "Suche läuft …";
+  const antwort = await fetch(url);
+  if (!antwort.ok) {
+    treffer.textContent = "MusicBrainz-Fehler " + antwort.status + ". Versuch es gleich nochmal.";
+    return;
+  }
+  const daten = await antwort.json();
+  if (daten.releases.length === 0) {
+    treffer.textContent = "Nichts gefunden.";
+    return;
+  }
+
+  treffer.innerHTML = "";
+  for (const release of daten.releases) {
+    const cover = document.createElement("img");
+    cover.src = "https://coverartarchive.org/release/" + release.id + "/front-250";
+    cover.width = 60;
+    cover.onerror = () => cover.remove(); // kein Cover vorhanden
+
+    const formate = (release.media || []).map(m => m.format || "?").join(" + ");
+    const jahr = (release.date || "????").slice(0, 4);
+    const text = document.createElement("span");
+    text.textContent = release["artist-credit"][0].name + " – " + release.title
+      + " (" + jahr + ", " + formate + ")";
+
+    const knopf = document.createElement("button");
+    knopf.textContent = "Hinzufügen";
+    knopf.addEventListener("click", () => fuegeHinzu(release, knopf));
+
+    const eintrag = document.createElement("li");
+    eintrag.append(cover, text, knopf);
+    treffer.appendChild(eintrag);
+  }
+});
+
+async function fuegeHinzu(release, knopf) {
+  knopf.disabled = true;
+  knopf.textContent = "Lädt …";
+
+  // Songs der gewählten Ausgabe bei MusicBrainz holen
+  const url = "https://musicbrainz.org/ws/2/release/" + release.id + "?inc=recordings&fmt=json";
+  const antwort = await fetch(url);
+  if (!antwort.ok) {
+    knopf.disabled = false;
+    knopf.textContent = "Nochmal versuchen";
+    return;
+  }
+  const details = await antwort.json();
+
+  const songs = [];
+  for (const medium of details.media) {
+    for (const track of medium.tracks) {
+      songs.push({ nr: track.number, titel: track.title, laenge: track.length });
+    }
+  }
+
+  const jahr = parseInt(release.date); // aus "2026-03-13" wird 2026
+  const { error } = await db.from("platten").insert({
+    titel: release.title,
+    kuenstler: release["artist-credit"][0].name,
+    jahr: jahr || null,
+    mbid: release.id,
+    songs: songs,
+  });
+  if (error) {
+    ausgabe.textContent = "Fehler: " + error.message;
+    knopf.disabled = false;
+    knopf.textContent = "Hinzufügen";
+    return;
+  }
+  knopf.textContent = "✓ In deiner Sammlung";
+  ladePlatten();
+}
+
+async function loeschePlatte(platte) {
+  const sicher = confirm(platte.titel + " wirklich löschen?");
+  if (!sicher) return;
+  const { error } = await db.from("platten").delete().eq("id", platte.id);
+  if (error) {
+    ausgabe.textContent = "Fehler: " + error.message;
+    return;
+  }
+  ladePlatten();
+}
+
+async function legeAuf(platte) {
+  const { error } = await db.from("hoerungen").insert({ platte_id: platte.id });
+  if (error) {
+    ausgabe.textContent = "Fehler: " + error.message;
+    return;
+  }
+  ladePlatten();
+}
+async function ladeLaeuftGerade() {
+  const laeuft = document.getElementById("laeuft");
+  const { data, error } = await db
+    .from("hoerungen")
+    .select("gehoert_am, platten(titel, kuenstler)")
+    .order("gehoert_am", { ascending: false })
+    .limit(1);
+  if (error || data.length === 0) {
+    laeuft.textContent = "";
+    return;
+  }
+  const letzte = data[0];
+  const platte = letzte.platten.kuenstler + " – " + letzte.platten.titel;
+  const minuten = (Date.now() - new Date(letzte.gehoert_am)) / 60000;
+  if (minuten < 60) {
+    laeuft.textContent = "Läuft gerade: " + platte;
+  } else {
+    laeuft.textContent = "Zuletzt gehört: " + platte;
+  }
+}
+// ---------- Monats-Recap ----------
+
+const recapMonat = new Date();
+recapMonat.setDate(1); // immer der 1. des Monats
+
+document.getElementById("monat-zurueck").addEventListener("click", () => {
+  recapMonat.setMonth(recapMonat.getMonth() - 1);
+  ladeRecap();
+});
+document.getElementById("monat-vor").addEventListener("click", () => {
+  recapMonat.setMonth(recapMonat.getMonth() + 1);
+  ladeRecap();
+});
+
+async function ladeRecap() {
+  const start = new Date(recapMonat.getFullYear(), recapMonat.getMonth(), 1);
+  const ende = new Date(recapMonat.getFullYear(), recapMonat.getMonth() + 1, 1);
+  document.getElementById("monat-name").textContent =
+    start.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+
+  const recap = document.getElementById("recap");
+  const { data, error } = await db
+    .from("hoerungen")
+    .select("platten(id, titel, kuenstler, mbid, songs)")
+    .gte("gehoert_am", start.toISOString())
+    .lt("gehoert_am", ende.toISOString());
+  if (error) {
+    recap.textContent = "Fehler: " + error.message;
+    return;
+  }
+  if (data.length === 0) {
+    recap.textContent = "In diesem Monat hast du noch keine Platte aufgelegt.";
+    return;
+  }
+
+  // Für jede Platte zählen, wie oft sie lief
+  const zaehler = {};
+  for (const hoerung of data) {
+    const platte = hoerung.platten;
+    if (!zaehler[platte.id]) zaehler[platte.id] = { platte: platte, anzahl: 0 };
+    zaehler[platte.id].anzahl++;
+  }
+  const rangliste = Object.values(zaehler).sort((a, b) => b.anzahl - a.anzahl);
+
+  recap.innerHTML = "";
+
+  // Platte des Monats mit großem Cover
+  const nr1 = rangliste[0];
+  const ueberschrift = document.createElement("h3");
+  ueberschrift.textContent = "Deine Platte des Monats";
+  recap.append(ueberschrift);
+  if (nr1.platte.mbid) {
+    const cover = document.createElement("img");
+    cover.src = "https://coverartarchive.org/release/" + nr1.platte.mbid + "/front-500";
+    cover.width = 200;
+    cover.onerror = () => cover.remove();
+    recap.append(cover);
+  }
+  const nr1Text = document.createElement("p");
+  nr1Text.textContent = nr1.platte.kuenstler + " – " + nr1.platte.titel + " · " + nr1.anzahl + "×";
+  recap.append(nr1Text);
+
+  // Hörzeit: Länge aller Songs jeder aufgelegten Platte zusammenzählen
+  let minuten = 0;
+  for (const hoerung of data) {
+    for (const song of hoerung.platten.songs || []) {
+      minuten += (song.laenge || 0) / 60000;
+    }
+  }
+  const stunden = Math.floor(minuten / 60);
+  const restMinuten = Math.round(minuten % 60);
+
+  const zahlen = document.createElement("p");
+  zahlen.textContent = data.length + "× aufgelegt · " + rangliste.length
+    + " verschiedene Platten · ca. " + stunden + " Std. " + restMinuten + " Min. Hörzeit";
+  recap.append(zahlen);
+
+  const top5 = document.createElement("ol");
+  for (const eintrag of rangliste.slice(0, 5)) {
+    const zeile = document.createElement("li");
+    zeile.textContent = eintrag.platte.kuenstler + " – " + eintrag.platte.titel
+      + " · " + eintrag.anzahl + "×";
+    top5.append(zeile);
+  }
+  recap.append(top5);
+}
