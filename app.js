@@ -55,6 +55,9 @@ async function ladePlatten() {
     return;
   }
 
+ document.getElementById("anzahl-platten").textContent =
+    data.length + (data.length === 1 ? " Platte" : " Platten");
+
   liste.innerHTML = "";
   for (const platte of data) {
     const karte = document.createElement("details");
@@ -244,20 +247,32 @@ async function ladeLaeuftGerade() {
   const laeuft = document.getElementById("laeuft");
   const { data, error } = await db
     .from("hoerungen")
-    .select("gehoert_am, platten(titel, kuenstler)")
+    .select("gehoert_am, platten(titel, kuenstler, mbid)")
     .order("gehoert_am", { ascending: false })
     .limit(1);
   if (error || data.length === 0) {
-    laeuft.textContent = "";
+    laeuft.hidden = true;
     return;
   }
-  const letzte = data[0];
-  const platte = letzte.platten.kuenstler + " – " + letzte.platten.titel;
-  const minuten = (Date.now() - new Date(letzte.gehoert_am)) / 60000;
-  if (minuten < 60) {
-    laeuft.textContent = "Läuft gerade: " + platte;
+
+  const platte = data[0].platten;
+  const minuten = (Date.now() - new Date(data[0].gehoert_am)) / 60000;
+  const aktiv = minuten < 60;
+
+  laeuft.hidden = false;
+  laeuft.classList.toggle("aktiv", aktiv);
+  document.getElementById("laeuft-status").textContent = aktiv ? "Läuft gerade" : "Zuletzt gehört";
+  document.getElementById("laeuft-titel").textContent = platte.titel;
+  document.getElementById("laeuft-kuenstler").textContent = platte.kuenstler;
+
+  // Cover als Etikett auf die Platte legen
+  const cover = document.getElementById("laeuft-cover");
+  cover.onerror = () => { cover.hidden = true; }; // kein Cover: rotes Etikett bleibt
+  if (platte.mbid) {
+    cover.hidden = false;
+    cover.src = "https://coverartarchive.org/release/" + platte.mbid + "/front-250";
   } else {
-    laeuft.textContent = "Zuletzt gehört: " + platte;
+    cover.hidden = true;
   }
 }
 // ---------- Monats-Recap ----------
@@ -345,4 +360,26 @@ async function ladeRecap() {
     top5.append(zeile);
   }
   recap.append(top5);
+}
+
+// ---------- Navigation ----------
+
+const menue = document.getElementById("menue");
+
+// Kachel antippen: Startseite ausblenden, Bereich einblenden
+for (const kachel of menue.querySelectorAll("button")) {
+  kachel.addEventListener("click", () => {
+    menue.hidden = true;
+    document.getElementById(kachel.dataset.ziel).hidden = false;
+    window.scrollTo(0, 0);
+  });
+}
+
+// Zurück: Bereich ausblenden, Startseite einblenden
+for (const knopf of document.querySelectorAll(".zurueck")) {
+  knopf.addEventListener("click", () => {
+    knopf.parentElement.hidden = true;
+    menue.hidden = false;
+    window.scrollTo(0, 0);
+  });
 }

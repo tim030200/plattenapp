@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-title" content="Platten">
+  <meta name="theme-color" content="#0f0f10">
   <title>Plattenapp</title>
+  <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -19,36 +21,72 @@
 
   <!-- Alles hier drin sieht man erst nach dem Login -->
   <section id="app" hidden>
-    <p id="laeuft"></p>
+    <!-- Läuft gerade: große Schallplatte mit dem Cover als Etikett -->
+    <div id="laeuft" hidden>
+      <div class="platte">
+        <img id="laeuft-cover" alt="">
+      </div>
+      <span id="laeuft-status"></span>
+      <strong id="laeuft-titel"></strong>
+      <span id="laeuft-kuenstler"></span>
+    </div>
 
-    <h2>Sammlung</h2>
-    <ul id="liste"></ul>
+    <!-- Startseite: drei Kacheln -->
+    <nav id="menue">
+      <button data-ziel="bereich-sammlung">
+        <strong>Meine Sammlung</strong>
+        <span id="anzahl-platten"></span>
+      </button>
+      <button data-ziel="bereich-hinzufuegen">
+        <strong>Platte hinzufügen</strong>
+        <span>Über MusicBrainz suchen</span>
+      </button>
+      <button data-ziel="bereich-recap" class="recap-kachel">
+        <strong>Monats-Recap</strong>
+        <span>Dein Monat in Zahlen</span>
+      </button>
+    </nav>
 
-    <h2>Platte hinzufügen</h2>
-    <form id="suche">
-      <input id="such-kuenstler" placeholder="Künstler">
-      <input id="such-album" placeholder="Album">
-      <button>Suchen</button>
-    </form>
-    <ul id="treffer"></ul>
+    <!-- Bereich: Sammlung -->
+    <div id="bereich-sammlung" class="bereich" hidden>
+      <button class="zurueck">‹ Zurück</button>
+      <h2>Meine Sammlung</h2>
+      <ul id="liste"></ul>
+    </div>
 
-    <details>
-      <summary>Nicht gefunden? Von Hand eintragen</summary>
-      <form id="neu">
-        <input id="titel" placeholder="Albumtitel" required>
-        <input id="kuenstler" placeholder="Künstler" required>
-        <input id="jahr" type="number" placeholder="Jahr">
-        <button>Hinzufügen</button>
+    <!-- Bereich: Platte hinzufügen -->
+    <div id="bereich-hinzufuegen" class="bereich" hidden>
+      <button class="zurueck">‹ Zurück</button>
+      <h2>Platte hinzufügen</h2>
+      <form id="suche">
+        <input id="such-kuenstler" placeholder="Künstler">
+        <input id="such-album" placeholder="Album">
+        <button>Suchen</button>
       </form>
-    </details>
+      <ul id="treffer"></ul>
 
-    <h2>Monats-Recap</h2>
-    <p>
-      <button id="monat-zurueck">◀</button>
-      <strong id="monat-name"></strong>
-      <button id="monat-vor">▶</button>
-    </p>
-    <div id="recap"></div>
+      <details>
+        <summary>Nicht gefunden? Von Hand eintragen</summary>
+        <form id="neu">
+          <input id="titel" placeholder="Albumtitel" required>
+          <input id="kuenstler" placeholder="Künstler" required>
+          <input id="jahr" type="number" placeholder="Jahr">
+          <button>Hinzufügen</button>
+        </form>
+      </details>
+    </div>
+
+    <!-- Bereich: Monats-Recap -->
+    <div id="bereich-recap" class="bereich" hidden>
+      <button class="zurueck">‹ Zurück</button>
+      <h2>Monats-Recap</h2>
+      <p class="monatswahl">
+        <button id="monat-zurueck">◀</button>
+        <strong id="monat-name"></strong>
+        <button id="monat-vor">▶</button>
+      </p>
+      <div id="recap"></div>
+    </div>
   </section>
 
   <p id="ausgabe"></p>
