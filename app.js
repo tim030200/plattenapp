@@ -146,6 +146,7 @@ suche.addEventListener("submit", async (event) => {
   if (album) teile.push("release:(" + album + ")");
   if (kuenstler) teile.push("artist:(" + kuenstler + ")");
   if (teile.length === 0) return; // beide Felder leer: nichts tun
+   teile.push("primarytype:album"); // nur Alben, keine Singles
   const anfrage = teile.join(" AND ");
   const url = "https://musicbrainz.org/ws/2/release/?fmt=json&limit=25&query="
     + encodeURIComponent(anfrage);
@@ -163,7 +164,17 @@ suche.addEventListener("submit", async (event) => {
   }
 
   treffer.innerHTML = "";
+   // Pro Album nur eine Ausgabe zeigen – am liebsten die Vinyl-Version
+  const alben = new Map();
   for (const release of daten.releases) {
+    const albumId = release["release-group"]?.id || release.id;
+    const istVinyl = (release.media || []).some((m) => (m.format || "").includes("Vinyl"));
+    if (!alben.has(albumId) || (istVinyl && !alben.get(albumId).istVinyl)) {
+      alben.set(albumId, { release: release, istVinyl: istVinyl });
+    }
+  }
+
+  for (const { release } of alben.values()) {
     const cover = document.createElement("img");
     cover.src = "https://coverartarchive.org/release/" + release.id + "/front-250";
     cover.width = 60;

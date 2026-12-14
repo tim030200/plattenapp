@@ -41,6 +41,10 @@
         <strong>Platte hinzufügen</strong>
         <span>Über MusicBrainz suchen</span>
       </button>
+      <button data-ziel="bereich-entdecken">
+        <strong>Entdecken</strong>
+        <span>Alben, die dir gefallen könnten</span>
+      </button>
       <button data-ziel="bereich-recap" class="recap-kachel">
         <strong>Monats-Recap</strong>
         <span>Dein Monat in Zahlen</span>
@@ -76,6 +80,17 @@
       </details>
     </div>
 
+    <!-- Bereich: Entdecken -->
+    <div id="bereich-entdecken" class="bereich" hidden>
+      <button class="zurueck">‹ Zurück</button>
+      <h2>Entdecken</h2>
+      <p id="vorschlaege-status" class="hinweis"></p>
+      <h3>Beliebt bei ähnlichen Hörern</h3>
+      <div id="vorschlaege-beliebt" class="vorschlag-raster"></div>
+      <h3>Geheimtipps</h3>
+      <div id="vorschlaege-geheim" class="vorschlag-raster"></div>
+    </div>
+
     <!-- Bereich: Monats-Recap -->
     <div id="bereich-recap" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -92,5 +107,6 @@
   <p id="ausgabe"></p>
 
   <script src="app.js"></script>
+  <script src="entdecken.js"></script>
 </body>
 </html>

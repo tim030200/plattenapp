@@ -122,6 +122,7 @@ button:disabled {
 
 /* Die Schallplatte: Rillen und ein Lichtreflex, nur aus CSS gemalt */
 .platte {
+  --etikett: 60%; /* Größe des Covers auf der Platte */
   position: relative;
   width: 200px;
   height: 200px;
@@ -138,10 +139,10 @@ button:disabled {
 .platte::before {
   content: "";
   position: absolute;
-  left: 31%;
-  top: 31%;
-  width: 38%;
-  height: 38%;
+  left: calc((100% - var(--etikett)) / 2);
+  top: calc((100% - var(--etikett)) / 2);
+  width: var(--etikett);
+  height: var(--etikett);
   border-radius: 50%;
   background: var(--akzent);
 }
@@ -149,10 +150,10 @@ button:disabled {
 /* Das Cover als rundes Etikett */
 .platte img {
   position: absolute;
-  left: 31%;
-  top: 31%;
-  width: 38%;
-  height: 38%;
+  left: calc((100% - var(--etikett)) / 2);
+  top: calc((100% - var(--etikett)) / 2);
+  width: var(--etikett);
+  height: var(--etikett);
   border-radius: 50%;
   object-fit: cover;
 }
@@ -378,6 +379,60 @@ summary button {
   padding: 8px 0;
   color: var(--text-leise);
   font-weight: 400;
+}
+
+
+/* ---------- Entdecken ---------- */
+.hinweis {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--text-leise);
+}
+
+#bereich-entdecken h3 {
+  margin: 24px 0 10px;
+  font-size: 18px;
+}
+
+.vorschlag-raster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  color: var(--text-leise);
+}
+
+.vorschlag {
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--karte);
+}
+
+.vorschlag img {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.vorschlag strong {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.vorschlag span {
+  font-size: 14px;
+  color: var(--text-leise);
+}
+
+.vorschlag small {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--akzent);
 }
 
 
