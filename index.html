@@ -31,7 +31,13 @@
       <span id="laeuft-kuenstler"></span>
     </div>
 
-    <!-- Startseite: drei Kacheln -->
+    <!-- Was lege ich heute auf? (nur auf der Startseite zu sehen) -->
+    <div id="start-zufall">
+      <button id="zufall-knopf">Was lege ich heute auf?</button>
+      <div id="zufall" hidden></div>
+    </div>
+
+    <!-- Startseite: Kacheln -->
     <nav id="menue">
       <button data-ziel="bereich-sammlung">
         <strong>Meine Sammlung</strong>
@@ -55,6 +61,16 @@
     <div id="bereich-sammlung" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
       <h2>Meine Sammlung</h2>
+      <div class="sammlung-werkzeuge">
+        <input id="sammlung-suche" type="search" placeholder="Album, Künstler oder Song suchen">
+        <select id="sammlung-sortierung">
+          <option value="kuenstler">Künstler A–Z</option>
+          <option value="titel">Album A–Z</option>
+          <option value="meistgehoert">Meistgehört</option>
+          <option value="neu">Zuletzt hinzugefügt</option>
+        </select>
+      </div>
+      <p id="sammlung-leer" class="hinweis" hidden>Keine Platte gefunden.</p>
       <ul id="liste"></ul>
     </div>
 
@@ -107,6 +123,9 @@
   <p id="ausgabe"></p>
 
   <script src="app.js"></script>
+  <script src="sammlung.js"></script>
+  <script src="applemusic.js"></script>
   <script src="entdecken.js"></script>
+  <script src="zufall.js"></script>
 </body>
 </html>

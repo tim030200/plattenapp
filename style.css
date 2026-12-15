@@ -202,6 +202,83 @@ button:disabled {
 }
 
 
+/* ---------- Was lege ich heute auf? ---------- */
+
+/* Nur auf der Startseite zeigen: verschwindet, sobald ein Bereich offen ist */
+#app:has(#menue[hidden]) #start-zufall {
+  display: none;
+}
+
+#zufall-knopf {
+  width: 100%;
+  margin-top: 8px;
+  padding: 16px;
+  border: 2px solid var(--akzent);
+  background: transparent;
+  color: var(--akzent);
+  font-size: 17px;
+}
+
+#zufall {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--karte);
+  animation: reinschieben 0.25s ease-out;
+}
+
+#zufall img {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+#zufall > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#zufall strong {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+#zufall span {
+  color: var(--text-leise);
+}
+
+#zufall small {
+  font-size: 13px;
+  color: var(--akzent);
+}
+
+.zufall-knoepfe {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.zufall-knoepfe button {
+  padding: 9px 12px;
+  font-size: 14px;
+}
+
+.zufall-knoepfe .zweitrangig {
+  background: var(--karte-hell);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #zufall { animation: none; }
+}
+
+
 /* ---------- Startseite: Kacheln ---------- */
 #menue {
   display: grid;
@@ -338,6 +415,37 @@ summary button {
   background: transparent;
   color: var(--akzent);
   font-weight: 500;
+}
+
+
+/* ---------- Sammlung durchsuchen und sortieren ---------- */
+.sammlung-werkzeuge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Auf schmalen Handys untereinander statt nebeneinander */
+@media (max-width: 440px) {
+  .sammlung-werkzeuge {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+select {
+  font: inherit;
+  font-size: 16px;
+  padding: 12px 10px;
+  border: none;
+  border-radius: 10px;
+  background: var(--karte);
+  color: var(--text);
 }
 
 

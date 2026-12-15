@@ -58,6 +58,7 @@ async function ladePlatten() {
  document.getElementById("anzahl-platten").textContent =
     data.length + (data.length === 1 ? " Platte" : " Platten");
 
+sortierePlatten(data);
   liste.innerHTML = "";
   for (const platte of data) {
     const karte = document.createElement("details");
@@ -96,7 +97,9 @@ async function ladePlatten() {
       songliste.append(zeile);
     }
     karte.append(songliste);
-
+        karte.addEventListener("toggle", () => {
+      if (karte.open) verlinkeAppleMusic(platte, songliste);
+    });
     const loeschen = document.createElement("button");
     loeschen.textContent = "Löschen";
     loeschen.addEventListener("click", () => loeschePlatte(platte));
@@ -393,4 +396,13 @@ for (const knopf of document.querySelectorAll(".zurueck")) {
     menue.hidden = false;
     window.scrollTo(0, 0);
   });
+
+async function ladePlatten() {        // ← Klammer 1 auf (Funktion)
+  
+  for (const platte of data) {        // ← Klammer 2 auf (Schleife)
+    
+    liste.append(eintrag);
+  }                                   // ← Klammer 2 zu: Schleife endet
+  filtereSammlung();
+}        
 }
