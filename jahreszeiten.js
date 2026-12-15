@@ -2,18 +2,21 @@
 // ---------- Jahreszeiten: Schnee, Blüten, Glühwürmchen und Blätter ----------
 // Über die "Läuft gerade"-Karte rieselt je nach Jahreszeit etwas.
 // Am Anfang einer Jahreszeit wenig, in der Mitte am meisten, zum Wechsel hin wieder weniger.
+// Schnee, Blüten und Blätter bleiben am unteren Rand liegen – auch das passend zur Jahreszeit.
 //
 // Zum Testen ein Datum an die Adresse hängen, z. B.  index.html?datum=2027-01-15
 
 const JAHRESZEITEN = {
-  winter:    { start: 12, max: 90 }, // Dezember – Februar: Schnee
-  fruehling: { start: 3,  max: 28 }, // März – Mai: Kirschblüten
-  sommer:    { start: 6,  max: 30 }, // Juni – August: Glühwürmchen
-  herbst:    { start: 9,  max: 24 }, // September – November: Blätter
+  winter:    { start: 12, max: 90, boden: 18 }, // Dezember – Februar: Schnee
+  fruehling: { start: 3,  max: 28, boden: 9 },  // März – Mai: Kirschblüten
+  sommer:    { start: 6,  max: 30, boden: 0 },  // Juni – August: Glühwürmchen (bleiben nicht liegen)
+  herbst:    { start: 9,  max: 24, boden: 13 }, // September – November: Blätter
 };
+// "boden" = wie viele Pixel hoch es sich mitten in der Jahreszeit höchstens stapelt
 
 const BLUETEN_FARBEN = ["#ffe4ec", "#ffd1dc", "#ffc2d4", "#fff0f5"];
 const BLATT_FARBEN = ["#f6c453", "#f4a259", "#ffdd87", "#c8763a"];
+const STREIFEN = 3; // der Boden ist in 3 Pixel breite Streifen aufgeteilt
 
 // Heute – oder das Test-Datum aus der Adresse
 function heute() {
@@ -35,7 +38,7 @@ function jahreszeitFuer(datum) {
 
   // Ein Bogen wie ein Hügel: wenig – viel – wenig
   const staerke = 0.15 + 0.85 * Math.sin(Math.PI * fortschritt);
-  return { name, anzahl: Math.round(JAHRESZEITEN[name].max * staerke) };
+  return { name, staerke, anzahl: Math.round(JAHRESZEITEN[name].max * staerke) };
 }
 
 // Ein einzelnes Teilchen (Schneeflocke, Blüte, Glühwürmchen oder Blatt)
@@ -139,25 +142,99 @@ function starteJahreszeit() {
   canvas.className = "jahreszeit";
   canvas.setAttribute("aria-hidden", "true");
   laeuft.append(canvas);
-
   const ctx = canvas.getContext("2d");
-  const { name: art, anzahl } = jahreszeitFuer(heute());
+
+  const { name: art, anzahl, staerke } = jahreszeitFuer(heute());
+  const maxBoden = JAHRESZEITEN[art].boden * staerke; // so hoch wird der Haufen höchstens
   const glanz = leuchtpunkt();
+
+  // Zweites, unsichtbares Bild: hier "kleben" gelandete Blüten und Blätter fest
+  const boden = document.createElement("canvas");
+  const bodenCtx = boden.getContext("2d");
+
   let teilchen = [];
+  let hoehen = []; // Höhe des Haufens in jedem Streifen
   let breite = 0;
   let hoehe = 0;
+
+  function hoeheBei(x) {
+    const i = Math.max(0, Math.min(hoehen.length - 1, Math.round(x / STREIFEN)));
+    return hoehen[i] || 0;
+  }
+
+  // Ein Teilchen ist unten angekommen: der Haufen wächst an dieser Stelle
+  function lande(t) {
+    const mitte = Math.round(t.x / STREIFEN);
+    if (hoehen[mitte] === undefined || hoehen[mitte] >= maxBoden) return; // hier ist schon voll
+
+    if (art !== "winter") {
+      // Blüte oder Blatt flach hinlegen und auf dem Boden-Bild festhalten
+      const liegend = {
+        ...t,
+        y: hoehe - hoehen[mitte] - t.r * 0.2,
+        phase: 0, // nicht gekippt, sondern ganz flach
+        drehung: art === "herbst"
+          ? Math.PI / 2 + (Math.random() - 0.5) * 1.2  // Blatt liegt quer
+          : (Math.random() - 0.5) * 0.8,
+      };
+      maleTeilchen(bodenCtx, art, liegend, null);
+    }
+
+    // Ein kleiner Hügel: in der Mitte am meisten, zu den Seiten weniger
+    const menge = art === "winter" ? t.r * 0.25 : t.r * 0.3;
+    const seite = art === "winter" ? 4 : 3;
+    for (let d = -seite; d <= seite; d++) {
+      const i = mitte + d;
+      if (i < 0 || i >= hoehen.length) continue;
+      hoehen[i] = Math.min(maxBoden, hoehen[i] + menge * (1 - Math.abs(d) / (seite + 1)));
+    }
+  }
+
+  // Beim Öffnen liegt schon etwas – mitten in der Jahreszeit mehr als am Anfang
+  function vorfuellen() {
+    const ziel = maxBoden * 0.6;
+    for (let n = 0; n < 4000; n++) {
+      const mittel = hoehen.reduce((summe, h) => summe + h, 0) / hoehen.length;
+      if (mittel >= ziel) break;
+      lande(neuesTeilchen(art, breite, hoehe, true));
+    }
+  }
+
+  // Schnee liegt als weiche weiße Schicht, die der Form des Haufens folgt
+  function maleSchneedecke() {
+    const verlauf = ctx.createLinearGradient(0, hoehe - maxBoden, 0, hoehe);
+    verlauf.addColorStop(0, "#ffffff");
+    verlauf.addColorStop(1, "#dfe6f0");
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = verlauf;
+    ctx.beginPath();
+    ctx.moveTo(0, hoehe);
+    hoehen.forEach((h, i) => ctx.lineTo(i * STREIFEN, hoehe - h));
+    ctx.lineTo(breite, hoehe);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   // Canvas immer so groß wie die Karte halten (scharf auf Retina-Bildschirmen)
   new ResizeObserver(() => {
     const pixel = window.devicePixelRatio || 1;
-    breite = canvas.clientWidth;
-    hoehe = canvas.clientHeight;
-    canvas.width = breite * pixel;
-    canvas.height = hoehe * pixel;
+    const neueBreite = canvas.clientWidth;
+    const neueHoehe = canvas.clientHeight;
+    canvas.width = neueBreite * pixel;
+    canvas.height = neueHoehe * pixel;
     ctx.setTransform(pixel, 0, 0, pixel, 0, 0);
-    if (teilchen.length === 0 && breite > 0) {
-      teilchen = Array.from({ length: anzahl }, () => neuesTeilchen(art, breite, hoehe, true));
-    }
+    const gleicheGroesse = neueBreite === breite && neueHoehe === hoehe;
+    breite = neueBreite;
+    hoehe = neueHoehe;
+    if (gleicheGroesse || breite === 0) return;
+
+    // Neue Größe: alles frisch aufbauen
+    boden.width = canvas.width;
+    boden.height = canvas.height;
+    bodenCtx.setTransform(pixel, 0, 0, pixel, 0, 0);
+    hoehen = new Array(Math.ceil(breite / STREIFEN) + 1).fill(0);
+    teilchen = Array.from({ length: anzahl }, () => neuesTeilchen(art, breite, hoehe, true));
+    if (maxBoden > 0) vorfuellen();
   }).observe(canvas);
 
   let vorher = performance.now();
@@ -168,13 +245,25 @@ function starteJahreszeit() {
     if (breite === 0) return; // Karte gerade unsichtbar: nichts malen
 
     ctx.clearRect(0, 0, breite, hoehe);
+    if (art === "winter") maleSchneedecke();
+    else if (maxBoden > 0) {
+      ctx.globalAlpha = 1;
+      ctx.drawImage(boden, 0, 0, breite, hoehe);
+    }
+
     teilchen.forEach((t, i) => {
       t.phase += dt;
       t.y += t.vy * dt;
       t.x += Math.sin(t.phase) * t.wind * dt;
       t.drehung += t.dreh * dt;
 
-      // Unten raus (oder beim Sommer oben raus)? Dann kommt ein neues nach
+      // Unten auf dem Haufen angekommen? Liegen lassen, oben kommt ein neues
+      if (maxBoden > 0 && t.vy > 0 && t.y + t.r * 0.5 >= hoehe - hoeheBei(t.x)) {
+        lande(t);
+        teilchen[i] = neuesTeilchen(art, breite, hoehe, false);
+        return;
+      }
+      // Zur Seite raus (oder beim Sommer oben raus)? Dann kommt ein neues nach
       const draussen = t.vy > 0 ? t.y > hoehe + 12 : t.y < -12;
       if (draussen || t.x < -20 || t.x > breite + 20) {
         teilchen[i] = neuesTeilchen(art, breite, hoehe, false);

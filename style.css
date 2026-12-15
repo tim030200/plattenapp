@@ -229,6 +229,48 @@ button:disabled {
   to { transform: rotate(360deg); }
 }
 
+/* ---------- Aus der Hülle ziehen (beim Auflegen) ---------- */
+
+/* Die Hülle liegt genau über der Platte, ist aber normalerweise unsichtbar */
+.huelle {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #3a3a3c, #1c1c1e) center / cover;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 1. Hülle taucht links auf, 2. bleibt kurz liegen, 3. rutscht weg und verschwindet */
+@keyframes huelle-weg {
+  0%   { opacity: 0; translate: -62px 0; scale: 0.92; }
+  15%  { opacity: 1; translate: -62px 0; scale: 1; }
+  72%  { opacity: 1; translate: -62px 0; rotate: 0deg; }
+  100% { opacity: 0; translate: -130px 12px; rotate: -8deg; }
+}
+
+/* Die Platte steckt erst in der Hülle und gleitet dann nach rechts raus */
+@keyframes rausziehen {
+  from { translate: -62px 0; }
+  to   { translate: 0 0; }
+}
+
+#laeuft.auspacken .huelle {
+  animation: huelle-weg 1.6s ease both;
+}
+
+/* Während des Auspackens dreht sich die Platte noch nicht */
+#laeuft.auspacken .platte {
+  animation: rausziehen 0.85s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s both;
+}
+
+/* Der Tonarm wartet so lange neben der Platte */
+#laeuft.auspacken .tonarm {
+  transform: rotate(-6deg);
+  transition-duration: 0.4s;
+}
+
 #laeuft-status {
   font-size: 13px;
   font-weight: 600;
@@ -249,6 +291,8 @@ button:disabled {
   #laeuft.aktiv .platte,
   .bereich { animation: none; }
   .tonarm { transition: none; }
+  #laeuft.auspacken .platte,
+  #laeuft.auspacken .huelle { animation: none; }
 }
 
 

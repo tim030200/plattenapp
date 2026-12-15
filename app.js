@@ -153,6 +153,7 @@ async function loeschePlatte(platte) {
 // ---------- Läuft gerade ----------
 
 let tonarmUhr; // Timer, der jede Minute nachschaut und den Tonarm weiterbewegt
+let letzteHoerung = null; // Zeitpunkt der zuletzt angezeigten Hörung (zum Erkennen von neu aufgelegt)
 
 async function ladeLaeuftGerade() {
   clearTimeout(tonarmUhr);
@@ -170,6 +171,11 @@ async function ladeLaeuftGerade() {
   const platte = data[0].platten;
   const minuten = (Date.now() - new Date(data[0].gehoert_am)) / 60000;
   const aktiv = minuten < 60;
+
+  // Neu aufgelegt = es gibt eine neuere Hörung als beim letzten Mal (nicht beim ersten Laden)
+  const zeit = new Date(data[0].gehoert_am);
+  const neuAufgelegt = aktiv && letzteHoerung !== null && zeit > letzteHoerung;
+  letzteHoerung = zeit;
 
   laeuft.hidden = false;
   laeuft.classList.toggle("aktiv", aktiv);
@@ -192,6 +198,26 @@ async function ladeLaeuftGerade() {
   } else {
     cover.hidden = true;
   }
+
+  if (neuAufgelegt) packeAus();
+}
+
+// Platte aus der Hülle ziehen: Hülle erscheint, Platte gleitet raus, Hülle verschwindet.
+// Danach dreht sich die Platte und der Tonarm senkt sich (das macht das CSS).
+function packeAus() {
+  const laeuft = document.getElementById("laeuft");
+  const cover = document.getElementById("laeuft-cover");
+  const huelle = laeuft.querySelector(".huelle");
+
+  // Das Cover kommt auf die Hülle (ohne Cover: schlichte dunkle Hülle)
+  huelle.style.backgroundImage = cover.hidden ? "" : 'url("' + cover.src + '")';
+
+  laeuft.classList.remove("auspacken");
+  void laeuft.offsetWidth; // Trick: so startet die Animation auch beim zweiten Mal von vorn
+  laeuft.classList.add("auspacken");
+
+  clearTimeout(packeAus.uhr);
+  packeAus.uhr = setTimeout(() => laeuft.classList.remove("auspacken"), 1600);
 }
 
 
