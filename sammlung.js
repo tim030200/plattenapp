@@ -28,7 +28,7 @@ function sortierePlatten(platten) {
   }
 }
 
-// Blendet alle Platten aus, die nicht zum Suchbegriff passen.
+// Blendet alle Platten aus, die nicht zum Suchbegriff oder zum gewählten Ordner passen.
 // Gesucht wird in Album, Künstler und in den Songtiteln.
 function filtereSammlung() {
   const begriff = sammlungSuche.value.trim().toLowerCase();
@@ -37,11 +37,15 @@ function filtereSammlung() {
   for (const eintrag of document.querySelectorAll("#liste > li")) {
     const kopf = eintrag.querySelector("summary")?.textContent.toLowerCase() || "";
     const songs = eintrag.querySelector("ul")?.textContent.toLowerCase() || "";
-    const passt = kopf.includes(begriff) || songs.includes(begriff);
+    const passtOrdner = aktiverOrdner === "alle" || eintrag.dataset.ordner === aktiverOrdner;
+    const passt = passtOrdner && (kopf.includes(begriff) || songs.includes(begriff));
     eintrag.hidden = !passt;
     if (passt) sichtbar++;
   }
 
-  // "Keine Platte gefunden" nur zeigen, wenn gesucht wird und nichts passt
-  document.getElementById("sammlung-leer").hidden = sichtbar > 0 || begriff === "";
+  // "Keine Platte gefunden" nur zeigen, wenn gesucht oder gefiltert wird und nichts passt
+  document.getElementById("sammlung-leer").hidden =
+    sichtbar > 0 || (begriff === "" && aktiverOrdner === "alle");
+
+  zeigeOrdnerLeiste(); // Zahlen und markierten Ordner aktualisieren
 }

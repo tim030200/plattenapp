@@ -25,12 +25,20 @@
   <section id="app" hidden>
     <!-- Läuft gerade: große Schallplatte mit dem Cover als Etikett -->
     <div id="laeuft" hidden>
+      <!-- Kleines Teilen-Symbol oben rechts in der Ecke -->
+      <button id="teilen-knopf" class="ecken-knopf" aria-label="Sammlung teilen">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M12 15V3M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 10H6v11h12V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
       <div class="platte">
         <img id="laeuft-cover" alt="">
       </div>
       <span id="laeuft-status"></span>
       <strong id="laeuft-titel"></strong>
       <span id="laeuft-kuenstler"></span>
+      <button id="laeuft-rueckgaengig">Auflegen rückgängig</button>
     </div>
 
     <!-- Was lege ich heute auf? (nur auf der Startseite zu sehen) -->
@@ -63,6 +71,11 @@
     <div id="bereich-sammlung" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
       <h2>Meine Sammlung</h2>
+      <div id="ordner-leiste" class="ordner-leiste"></div>
+      <form id="ordner-neu" hidden>
+        <input placeholder="Name des neuen Ordners" required>
+        <button>Anlegen</button>
+      </form>
       <div class="sammlung-werkzeuge">
         <input id="sammlung-suche" type="search" placeholder="Album, Künstler oder Song suchen">
         <select id="sammlung-sortierung">
@@ -80,6 +93,12 @@
     <div id="bereich-hinzufuegen" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
       <h2>Platte hinzufügen</h2>
+      <label class="ordner-feld ziel-ordner">
+        Neue Platten in
+        <select id="ziel-ordner">
+          <option value="">Kein Ordner</option>
+        </select>
+      </label>
       <form id="suche">
         <input id="such-kuenstler" placeholder="Künstler">
         <input id="such-album" placeholder="Album">
@@ -107,6 +126,7 @@
       <div id="vorschlaege-beliebt" class="vorschlag-raster"></div>
       <h3>Geheimtipps</h3>
       <div id="vorschlaege-geheim" class="vorschlag-raster"></div>
+      <button id="vorschlaege-neu">Neue Vorschläge</button>
     </div>
 
     <!-- Bereich: Monats-Recap -->
@@ -119,15 +139,51 @@
         <button id="monat-vor">▶</button>
       </p>
       <div id="recap"></div>
+
+      <!-- Recap als Bild für Instagram & Co. -->
+      <button id="recap-bild-knopf">Als Bild teilen</button>
+      <p id="recap-bild-status" class="hinweis"></p>
+      <div id="recap-bild" hidden>
+        <img id="recap-bild-vorschau" alt="Dein Recap als Bild">
+        <button id="recap-bild-teilen">Teilen</button>
+      </div>
     </div>
   </section>
+
+  <!-- Fenster "Sammlung teilen" -->
+  <dialog id="teilen-dialog">
+    <button id="teilen-zu" class="zurueck">‹ Schließen</button>
+    <h2>Sammlung teilen</h2>
+    <div id="teilen-box">
+      <p class="hinweis">Wer diesen Link hat, sieht deine Platten mit Cover, Album, Künstler, Jahr und Songs. Mehr nicht, und ändern kann niemand etwas.</p>
+      <code id="teilen-link"></code>
+      <p id="teilen-gueltig"></p>
+      <select id="teilen-dauer">
+        <option value="aendern" disabled selected>Gültigkeit ändern …</option>
+        <option value="1">1 Stunde</option>
+        <option value="24">1 Tag</option>
+        <option value="168">7 Tage</option>
+        <option value="720">30 Tage</option>
+        <option value="">Unbegrenzt</option>
+      </select>
+      <div class="teilen-knoepfe">
+        <button id="teilen-kopieren">Link kopieren</button>
+        <button id="teilen-senden" class="zweitrangig">Teilen</button>
+        <button id="teilen-erneuern" class="zweitrangig">Neuen Link erstellen</button>
+      </div>
+    </div>
+  </dialog>
 
   <p id="ausgabe"></p>
 
   <script src="app.js"></script>
   <script src="sammlung.js"></script>
+  <script src="ordner.js"></script>
+  <script src="freigabe.js"></script>
   <script src="applemusic.js"></script>
   <script src="entdecken.js"></script>
   <script src="zufall.js"></script>
+  <script src="rueckgaengig.js"></script>
+  <script src="recapbild.js"></script>
 </body>
 </html>

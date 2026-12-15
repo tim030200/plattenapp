@@ -5,12 +5,35 @@
 // (kostenlos, braucht einen User-Token – von den Machern von MusicBrainz)
 // =========================================================
 
-let vorschlaegeGeladen = false;
+let ladeGerade = false;            // läuft gerade schon eine Suche?
+const bereitsGezeigt = new Set();  // Künstler, die du schon vorgeschlagen bekommen hast
 
-// Kachel "Entdecken" antippen: Vorschläge laden (nur beim ersten Mal)
-document.querySelector('[data-ziel="bereich-entdecken"]').addEventListener("click", () => {
-  if (!vorschlaegeGeladen) ladeVorschlaege();
-});
+// Jedes Mal, wenn du "Entdecken" öffnest oder auf "Neue Vorschläge" tippst: neue Vorschläge
+document.querySelector('[data-ziel="bereich-entdecken"]').addEventListener("click", ladeVorschlaege);
+document.getElementById("vorschlaege-neu").addEventListener("click", ladeVorschlaege);
+
+async function ladeVorschlaege() {
+  if (ladeGerade) return; // nicht zweimal gleichzeitig suchen
+  ladeGerade = true;
+  const knopf = document.getElementById("vorschlaege-neu");
+  knopf.disabled = true;
+  try {
+    await sucheVorschlaege();
+  } finally {
+    ladeGerade = false;
+    knopf.disabled = false;
+  }
+}
+
+// Liste zufällig mischen (Fisher-Yates: jedes Element tauscht mit einem zufälligen davor)
+function mische(liste) {
+  const kopie = [...liste];
+  for (let i = kopie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
+  }
+  return kopie;
+}
 
 // Die zwei Arten von Vorschlägen:
 // "easy" = naheliegende Künstler, "hard" = weiter weg und weniger bekannt
@@ -39,7 +62,7 @@ async function holeJson(url, optionen) {
   return antwort.json();
 }
 
-async function ladeVorschlaege() {
+async function sucheVorschlaege() {
   const status = document.getElementById("vorschlaege-status");
   for (const art of ARTEN) document.getElementById("vorschlaege-" + art.id).innerHTML = "";
   status.textContent = "Suche Alben, die dir gefallen könnten …";
@@ -55,13 +78,15 @@ async function ladeVorschlaege() {
   }
   data.sort((a, b) => (b.hoerungen[0]?.count || 0) - (a.hoerungen[0]?.count || 0));
 
-  // Deine Top-3-Künstler (jeder nur einmal)
-  const startKuenstler = [];
+  // Deine Top-5-Künstler (jeder nur einmal) – davon 3 zufällige,
+  // damit jedes Mal andere Vorschläge kommen
+  const topKuenstler = [];
   for (const platte of data) {
-    if (startKuenstler.some((k) => k.name === platte.kuenstler)) continue;
-    startKuenstler.push({ name: platte.kuenstler, releaseMbid: platte.mbid });
-    if (startKuenstler.length === 3) break;
+    if (topKuenstler.some((k) => k.name === platte.kuenstler)) continue;
+    topKuenstler.push({ name: platte.kuenstler, releaseMbid: platte.mbid });
+    if (topKuenstler.length === 5) break;
   }
+  const startKuenstler = mische(topKuenstler).slice(0, 3);
   if (startKuenstler.length === 0) {
     status.textContent = "Füg erst ein paar Platten über die Suche hinzu.";
     return;
@@ -86,7 +111,7 @@ async function ladeVorschlaege() {
   }
 
   const eigeneKuenstler = new Set(data.map((p) => p.kuenstler.toLowerCase()));
-  const schonDabei = new Set();
+  if (bereitsGezeigt.size > 60) bereitsGezeigt.clear(); // irgendwann wieder von vorn
   const vorschlaege = { beliebt: [], geheim: [] };
 
   for (let i = 0; i < startKuenstler.length; i++) {
@@ -112,11 +137,12 @@ async function ladeVorschlaege() {
         const aehnlich = await holeJson(
           "https://api.listenbrainz.org/1/lb-radio/artist/" + kuenstlerId
           + "?mode=" + art.modus
-          + "&max_similar_artists=10&max_recordings_per_artist=1"
+          + "&max_similar_artists=20&max_recordings_per_artist=1"
           + "&pop_begin=" + art.popVon + "&pop_end=" + art.popBis,
           listenbrainz
         );
-        const aufnahmen = (Array.isArray(aehnlich) ? aehnlich : Object.values(aehnlich)).flat();
+        // Gemischt, damit nicht immer dieselben Künstler oben stehen
+        const aufnahmen = mische((Array.isArray(aehnlich) ? aehnlich : Object.values(aehnlich)).flat());
 
         let gefunden = 0;
         for (const aufnahme of aufnahmen) {
@@ -124,8 +150,8 @@ async function ladeVorschlaege() {
           const name = aufnahme.similar_artist_name;
           if (!id || !name || id === kuenstlerId) continue;          // der Künstler selbst
           if (eigeneKuenstler.has(name.toLowerCase())) continue;     // hast du schon
-          if (schonDabei.has(id)) continue;                          // schon vorgeschlagen
-          schonDabei.add(id);
+          if (bereitsGezeigt.has(id)) continue;                      // schon mal vorgeschlagen
+          bereitsGezeigt.add(id);
 
           // 5. Das beliebteste Album dieses Künstlers
           const antwort = await holeJson(
@@ -133,7 +159,11 @@ async function ladeVorschlaege() {
             listenbrainz
           );
           const alben = Array.isArray(antwort) ? antwort : (antwort.payload || antwort.release_groups || []);
-          const album = alben.find((a) => a.release_group?.type === "Album") || alben[0];
+          // Eins der drei beliebtesten Alben, zufällig gewählt
+          const topAlben = alben.filter((a) => a.release_group?.type === "Album").slice(0, 3);
+          const album = topAlben.length > 0
+            ? topAlben[Math.floor(Math.random() * topAlben.length)]
+            : alben[0];
           if (!album) continue;
 
           vorschlaege[art.id].push({ album: album, kuenstler: name, weil: start.name });
@@ -152,7 +182,6 @@ async function ladeVorschlaege() {
     return;
   }
 
-  vorschlaegeGeladen = true;
   status.textContent = "Tipp auf ein Album, um in Apple Music reinzuhören.";
   for (const art of ARTEN) zeigeVorschlaege(art.id, vorschlaege[art.id]);
 }

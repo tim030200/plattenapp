@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f0f10">
+  <title>Plattensammlung</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <h1>Plattensammlung</h1>
+  <p id="teilen-info" class="hinweis">Wird geladen …</p>
+  <input id="teilen-suche" type="search" placeholder="Album, Künstler oder Song suchen" hidden>
+  <div id="regal" class="regal"></div>
+
+  <!-- Detailansicht einer Platte -->
+  <dialog id="platte-dialog">
+    <button id="dialog-zu" class="zurueck">‹ Schließen</button>
+    <img id="dialog-cover" alt="">
+    <h2 id="dialog-titel"></h2>
+    <p id="dialog-kuenstler"></p>
+    <ol id="dialog-songs"></ol>
+  </dialog>
+
+  <script src="teilen.js"></script>
+</body>
+</html>
