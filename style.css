@@ -903,3 +903,32 @@ select {
   white-space: pre-wrap;
 }
 
+/* Umschalter "Apple Music | Spotify" im geteilten Plattenregal */
+.dienst-wahl {
+  display: flex;
+  gap: 4px;
+  max-width: 320px;
+  margin: 0 auto 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--karte-hell);
+}
+
+.dienst-wahl button {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-leise);
+  font-size: 14px;
+}
+
+.dienst-wahl button.aktiv {
+  background: var(--akzent);
+  color: #ffffff;
+}
+
+#dialog-songs a {
+  display: block;
+}
+

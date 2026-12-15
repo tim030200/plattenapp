@@ -17,6 +17,16 @@ const suchfeld = document.getElementById("teilen-suche");
 const dialog = document.getElementById("platte-dialog");
 
 let sammlung = [];
+let offenePlatte = null;           // die Platte, die gerade im Fenster angezeigt wird
+const appleSongLinks = new Map();  // Zwischenspeicher für gefundene Apple-Music-Links
+
+// Wo sollen Songs geöffnet werden? Das Gerät merkt sich die Wahl.
+let dienst = "apple";
+try {
+  dienst = localStorage.getItem("musikdienst") || "apple";
+} catch (fehler) {
+  // Speichern im Browser nicht möglich – dann eben Apple Music
+}
 
 ladeSammlung();
 suchfeld.addEventListener("input", zeigeRegal);
@@ -100,12 +110,68 @@ function oeffnePlatte(platte) {
   const songs = document.getElementById("dialog-songs");
   songs.innerHTML = "";
   for (const song of platte.songs || []) {
+    const link = document.createElement("a");
+    link.textContent = (song.nr || "") + "  " + song.titel + "  " + dauer(song.laenge);
     const zeile = document.createElement("li");
-    zeile.textContent = (song.nr || "") + "  " + song.titel + "  " + dauer(song.laenge);
+    zeile.append(link);
     songs.append(zeile);
   }
 
+  offenePlatte = platte;
+  zeigeDienstWahl();
+  verlinkeSongs(platte);
   dialog.showModal();
+}
+
+// ---------- Songs in Apple Music oder Spotify öffnen ----------
+
+for (const knopf of document.querySelectorAll(".dienst-wahl button")) {
+  knopf.addEventListener("click", () => {
+    dienst = knopf.dataset.dienst;
+    try {
+      localStorage.setItem("musikdienst", dienst);
+    } catch (fehler) {
+      // egal, dann wird die Wahl nur nicht gemerkt
+    }
+    zeigeDienstWahl();
+    if (offenePlatte) verlinkeSongs(offenePlatte);
+  });
+}
+
+// Den gewählten Dienst farbig markieren
+function zeigeDienstWahl() {
+  for (const knopf of document.querySelectorAll(".dienst-wahl button")) {
+    knopf.classList.toggle("aktiv", knopf.dataset.dienst === dienst);
+  }
+}
+
+async function verlinkeSongs(platte) {
+  const links = [...document.querySelectorAll("#dialog-songs a")];
+
+  // Erst einmal überall eine Suche als Link setzen …
+  links.forEach((link, i) => {
+    const suche = encodeURIComponent(platte.kuenstler + " " + platte.songs[i].titel);
+    link.href = dienst === "spotify"
+      ? "spotify:search:" + suche // öffnet die Suche direkt in der Spotify-App
+      : "https://music.apple.com/de/search?term=" + suche;
+  });
+  if (dienst !== "apple") return;
+
+  // … und für Apple Music dann die genauen Song-Links holen (Funktion aus applemusic.js)
+  const schluessel = platte.kuenstler + "|" + platte.titel;
+  if (!appleSongLinks.has(schluessel)) {
+    try {
+      appleSongLinks.set(schluessel, await sucheAppleLinks(platte));
+    } catch (fehler) {
+      return; // iTunes nicht erreichbar: die Suche-Links bleiben
+    }
+  }
+  if (offenePlatte !== platte || dienst !== "apple") return; // inzwischen etwas anderes gewählt
+
+  appleSongLinks.get(schluessel).forEach((url, i) => {
+    // https statt music://, damit es auch bei Freunden ohne iPhone klappt
+    if (url && links[i]) links[i].href = url.replace(/^music:\/\//, "https://");
+  });
 }
 
 document.getElementById("dialog-zu").addEventListener("click", () => dialog.close());
