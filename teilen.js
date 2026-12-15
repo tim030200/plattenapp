@@ -141,6 +141,9 @@ for (const knopf of document.querySelectorAll(".dienst-wahl button")) {
 // Handy oder Computer? Nur auf dem Handy gibt es die Spotify-App mit "spotify:"-Links
 const IST_HANDY = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
+// iPhone oder iPad? Nur dort öffnen "music://"-Links den Song direkt in der Musik-App
+const IST_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
 // Spotify-App öffnen – und falls sie nicht installiert ist, nach 1,5 Sekunden die Webseite
 function oeffneSpotify(suche, webSuche) {
   const ersatz = setTimeout(() => {
@@ -199,8 +202,9 @@ async function verlinkeSongs(platte) {
   if (offenePlatte !== platte || dienst !== "apple") return; // inzwischen etwas anderes gewählt
 
   appleSongLinks.get(schluessel).forEach((url, i) => {
-    // https statt music://, damit es auch bei Freunden ohne iPhone klappt
-    if (url && links[i]) links[i].href = url.replace(/^music:\/\//, "https://");
+    if (!url || !links[i]) return;
+    // iPhone: music:// springt direkt zum Song. Andere Geräte: https, damit es überall klappt
+    links[i].href = IST_IOS ? url : url.replace(/^music:\/\//, "https://");
   });
 }
 
