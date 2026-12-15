@@ -138,6 +138,21 @@ for (const knopf of document.querySelectorAll(".dienst-wahl button")) {
   });
 }
 
+// Handy oder Computer? Nur auf dem Handy gibt es die Spotify-App mit "spotify:"-Links
+const IST_HANDY = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+// Spotify-App öffnen – und falls sie nicht installiert ist, nach 1,5 Sekunden die Webseite
+function oeffneSpotify(suche, webSuche) {
+  const ersatz = setTimeout(() => {
+    window.location.href = webSuche;
+  }, 1500);
+  // Geht die App auf, verschwindet die Seite im Hintergrund: dann keine Webseite öffnen
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearTimeout(ersatz);
+  }, { once: true });
+  window.location.href = "spotify:search:" + suche;
+}
+
 // Den gewählten Dienst farbig markieren
 function zeigeDienstWahl() {
   for (const knopf of document.querySelectorAll(".dienst-wahl button")) {
@@ -151,9 +166,24 @@ async function verlinkeSongs(platte) {
   // Erst einmal überall eine Suche als Link setzen …
   links.forEach((link, i) => {
     const suche = encodeURIComponent(platte.kuenstler + " " + platte.songs[i].titel);
-    link.href = dienst === "spotify"
-      ? "spotify:search:" + suche // öffnet die Suche direkt in der Spotify-App
-      : "https://music.apple.com/de/search?term=" + suche;
+    link.onclick = null;
+    link.removeAttribute("target");
+
+    if (dienst === "spotify") {
+      const webSuche = "https://open.spotify.com/search/" + suche;
+      link.href = webSuche;
+      if (IST_HANDY) {
+        // Handy: erst die Spotify-App probieren, sonst die Webseite
+        link.onclick = (event) => {
+          event.preventDefault();
+          oeffneSpotify(suche, webSuche);
+        };
+      } else {
+        link.target = "_blank"; // Computer: Spotify im Browser öffnen
+      }
+    } else {
+      link.href = "https://music.apple.com/de/search?term=" + suche;
+    }
   });
   if (dienst !== "apple") return;
 
