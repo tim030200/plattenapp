@@ -152,7 +152,10 @@ async function loeschePlatte(platte) {
 
 // ---------- Läuft gerade ----------
 
+let tonarmUhr; // Timer, der jede Minute nachschaut und den Tonarm weiterbewegt
+
 async function ladeLaeuftGerade() {
+  clearTimeout(tonarmUhr);
   const laeuft = document.getElementById("laeuft");
   const { data, error } = await db
     .from("hoerungen")
@@ -170,6 +173,12 @@ async function ladeLaeuftGerade() {
 
   laeuft.hidden = false;
   laeuft.classList.toggle("aktiv", aktiv);
+
+  // Tonarm: wandert in 60 Minuten von außen nach innen (0 = Anfang, 1 = Ende)
+  laeuft.style.setProperty("--fortschritt", Math.min(minuten / 60, 1));
+  // Solange etwas läuft: in einer Minute nochmal nachschauen.
+  // Nach 60 Minuten schwenkt der Arm so von allein zurück.
+  if (aktiv) tonarmUhr = setTimeout(ladeLaeuftGerade, 60000);
   document.getElementById("laeuft-status").textContent = aktiv ? "Läuft gerade" : "Zuletzt gehört";
   document.getElementById("laeuft-titel").textContent = platte.titel;
   document.getElementById("laeuft-kuenstler").textContent = platte.kuenstler;

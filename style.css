@@ -134,13 +134,48 @@ button:disabled {
   display: none;
 }
 
+/* Plattenspieler: hält Platte und Tonarm zusammen */
+.plattenspieler {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-bottom: 16px;
+}
+
+/* Tonarm: dreht sich um seinen Drehpunkt (20px / 26px im Bild) */
+.tonarm {
+  position: absolute;
+  left: 186px;
+  top: 28px;
+  transform-origin: 20px 26px;
+  transform: rotate(-6deg); /* Ruheposition neben der Platte */
+  transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
+}
+
+/* Läuft etwas, liegt die Nadel auf der Platte.
+   --fortschritt geht in 60 Minuten von 0 auf 1: der Arm wandert langsam nach innen */
+#laeuft.aktiv .tonarm {
+  transform: rotate(calc(20deg + 10deg * var(--fortschritt, 0)));
+}
+
+/* Jahreszeiten: Schnee, Blüten & Co. liegen über der Karte – Tippen geht trotzdem durch */
+.jahreszeit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+}
+
 /* Die Schallplatte: Rillen und ein Lichtreflex, nur aus CSS gemalt */
 .platte {
   --etikett: 60%; /* Größe des Covers auf der Platte */
   position: relative;
   width: 200px;
   height: 200px;
-  margin-bottom: 16px;
   border-radius: 50%;
   background:
     conic-gradient(transparent 0 15%, rgba(255, 255, 255, 0.14) 20%, transparent 25% 65%,
@@ -213,6 +248,7 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   #laeuft.aktiv .platte,
   .bereich { animation: none; }
+  .tonarm { transition: none; }
 }
 
 
