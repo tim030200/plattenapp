@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -14,13 +13,13 @@
 </head>
 <body>
   <h1>Meine Platten</h1>
-
+ 
   <form id="login">
     <input id="email" type="email" placeholder="E-Mail" required>
     <input id="passwort" type="password" placeholder="Passwort" required>
     <button>Einloggen</button>
   </form>
-
+ 
   <!-- Alles hier drin sieht man erst nach dem Login -->
   <section id="app" hidden>
     <!-- Läuft gerade: große Schallplatte mit dem Cover als Etikett -->
@@ -58,13 +57,13 @@
       <span id="laeuft-kuenstler"></span>
       <button id="laeuft-rueckgaengig">Auflegen rückgängig</button>
     </div>
-
+ 
     <!-- Was lege ich heute auf? (nur auf der Startseite zu sehen) -->
     <div id="start-zufall">
       <button id="zufall-knopf">Was lege ich heute auf?</button>
       <div id="zufall" hidden></div>
     </div>
-
+ 
     <!-- Startseite: Kacheln -->
     <nav id="menue">
       <button data-ziel="bereich-sammlung">
@@ -73,7 +72,7 @@
       </button>
       <button data-ziel="bereich-hinzufuegen">
         <strong>Platte hinzufügen</strong>
-        <span>Über MusicBrainz suchen</span>
+        <span>Suchen oder Barcode scannen</span>
       </button>
       <button data-ziel="bereich-entdecken">
         <strong>Entdecken</strong>
@@ -84,7 +83,7 @@
         <span>Dein Monat in Zahlen</span>
       </button>
     </nav>
-
+ 
     <!-- Bereich: Sammlung -->
     <div id="bereich-sammlung" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -106,7 +105,7 @@
       <p id="sammlung-leer" class="hinweis" hidden>Keine Platte gefunden.</p>
       <ul id="liste"></ul>
     </div>
-
+ 
     <!-- Bereich: Platte hinzufügen -->
     <div id="bereich-hinzufuegen" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -117,13 +116,27 @@
           <option value="">Kein Ordner</option>
         </select>
       </label>
+      <!-- Barcode scannen: Kamera auf den Strichcode der Hülle halten -->
+      <button id="scan-knopf" type="button">📷 Barcode scannen</button>
+      <div id="scanner" hidden>
+        <div class="scan-rahmen">
+          <video id="scan-video" playsinline muted></video>
+        </div>
+        <p id="scan-status" class="hinweis"></p>
+        <form id="scan-eingabe">
+          <input inputmode="numeric" placeholder="Oder Nummer eintippen">
+          <button>Suchen</button>
+        </form>
+        <button id="scan-abbrechen" type="button" class="zweitrangig">Abbrechen</button>
+      </div>
+ 
       <form id="suche">
         <input id="such-kuenstler" placeholder="Künstler">
         <input id="such-album" placeholder="Album">
         <button>Suchen</button>
       </form>
       <ul id="treffer"></ul>
-
+ 
       <details>
         <summary>Nicht gefunden? Von Hand eintragen</summary>
         <form id="neu">
@@ -134,7 +147,7 @@
         </form>
       </details>
     </div>
-
+ 
     <!-- Bereich: Entdecken -->
     <div id="bereich-entdecken" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -146,7 +159,7 @@
       <div id="vorschlaege-geheim" class="vorschlag-raster"></div>
       <button id="vorschlaege-neu">Neue Vorschläge</button>
     </div>
-
+ 
     <!-- Bereich: Monats-Recap -->
     <div id="bereich-recap" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -157,7 +170,7 @@
         <button id="monat-vor">▶</button>
       </p>
       <div id="recap"></div>
-
+ 
       <!-- Recap als Bild für Instagram & Co. -->
       <button id="recap-bild-knopf">Als Bild teilen</button>
       <p id="recap-bild-status" class="hinweis"></p>
@@ -167,7 +180,7 @@
       </div>
     </div>
   </section>
-
+ 
   <!-- Fenster "Sammlung teilen" -->
   <dialog id="teilen-dialog">
     <button id="teilen-zu" class="zurueck">‹ Schließen</button>
@@ -191,9 +204,9 @@
       </div>
     </div>
   </dialog>
-
+ 
   <p id="ausgabe"></p>
-
+ 
   <script src="app.js"></script>
   <script src="sammlung.js"></script>
   <script src="ordner.js"></script>
@@ -204,5 +217,9 @@
   <script src="rueckgaengig.js"></script>
   <script src="recapbild.js"></script>
   <script src="jahreszeiten.js"></script>
+  <!-- Barcode-Leser (Safari kann Barcodes noch nicht von selbst erkennen) -->
+  <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/polyfill.min.js"></script>
+  <script src="barcode.js"></script>
 </body>
 </html>
+ 
