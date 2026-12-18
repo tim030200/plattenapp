@@ -246,6 +246,18 @@ neu.addEventListener("submit", async (event) => {
 // antwortet es mit Fehler 503. Darum laufen ALLE Anfragen über diese Funktion:
 // Sie hält mindestens 1,1 Sekunden Abstand und versucht es bei 503 bis zu
 // 4-mal von selbst noch einmal, mit immer etwas längerer Pause.
+// "Noah Kahan" → "Noah AND Kahan": Treffer müssen ALLE Wörter enthalten.
+// Ohne AND reicht MusicBrainz schon ein Wort, und dann kommt jeder "Noah".
+// Sonderzeichen wie : ( ) / bekommen einen \ davor, sonst versteht MusicBrainz sie als Befehl.
+function alleWoerter(text) {
+  return text
+    .trim()
+    .split(/\s+/)
+    .filter((wort) => /[\p{L}\p{N}]/u.test(wort)) // nur Wörter mit Buchstaben oder Ziffern, ein einzelnes "-" fliegt raus
+    .map((wort) => wort.replace(/[+\-&|!(){}\[\]^"~*?:\\\/]/g, "\\$&"))
+    .join(" AND ");
+}
+ 
 let mbLetzteAnfrage = 0;
 const mbPause = (ms) => new Promise((weiter) => setTimeout(weiter, ms));
  
@@ -267,8 +279,8 @@ suche.addEventListener("submit", async (event) => {
   const kuenstler = document.getElementById("such-kuenstler").value;
  
   const teile = [];
-  if (album) teile.push("release:(" + album + ")");
-  if (kuenstler) teile.push("artist:(" + kuenstler + ")");
+  if (album) teile.push("release:(" + alleWoerter(album) + ")");
+  if (kuenstler) teile.push("artist:(" + alleWoerter(kuenstler) + ")");
   if (teile.length === 0) return; // beide Felder leer: nichts tun
   teile.push("primarytype:album"); // nur Alben, keine Singles
   const anfrage = teile.join(" AND ");
