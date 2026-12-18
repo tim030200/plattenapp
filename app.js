@@ -242,10 +242,6 @@ neu.addEventListener("submit", async (event) => {
  
 // ---------- Suche bei MusicBrainz ----------
  
-// MusicBrainz erlaubt nur etwa eine Anfrage pro Sekunde. Sind wir zu schnell,
-// antwortet es mit Fehler 503. Darum laufen ALLE Anfragen über diese Funktion:
-// Sie hält mindestens 1,1 Sekunden Abstand und versucht es bei 503 bis zu
-// 4-mal von selbst noch einmal, mit immer etwas längerer Pause.
 // "Noah Kahan" → "Noah AND Kahan": Treffer müssen ALLE Wörter enthalten.
 // Ohne AND reicht MusicBrainz schon ein Wort, und dann kommt jeder "Noah".
 // Sonderzeichen wie : ( ) / bekommen einen \ davor, sonst versteht MusicBrainz sie als Befehl.
@@ -258,18 +254,32 @@ function alleWoerter(text) {
     .join(" AND ");
 }
  
+// MusicBrainz erlaubt nur etwa eine Anfrage pro Sekunde, und abends ist es oft
+// überlastet. Dann antwortet es mit Fehler 503. Darum laufen ALLE Anfragen über
+// diese Funktion: Sie hält mindestens 1,1 Sekunden Abstand und versucht es bei 503
+// bis zu 7-mal von selbst noch einmal, mit immer längerer Pause (insgesamt bis
+// etwa 40 Sekunden). Wenn du ein Element mitgibst, steht darin, was gerade passiert.
 let mbLetzteAnfrage = 0;
 const mbPause = (ms) => new Promise((weiter) => setTimeout(weiter, ms));
  
-async function musicbrainz(url) {
+async function musicbrainz(url, statusFeld) {
+  const text = statusFeld?.textContent;
   for (let versuch = 1; ; versuch++) {
     const abstand = mbLetzteAnfrage + 1100 - Date.now();
     mbLetzteAnfrage = Date.now() + Math.max(abstand, 0); // Platz in der Warteschlange reservieren
     if (abstand > 0) await mbPause(abstand);
  
-    const antwort = await fetch(url);
-    if (antwort.status !== 503 || versuch === 4) return antwort;
-    await mbPause(1500 * versuch); // 1,5 s, dann 3 s, dann 4,5 s
+    const antwort = await fetch(url, { cache: "no-store" });
+    if (antwort.status !== 503 || versuch === 7) {
+      if (statusFeld && statusFeld.textContent !== text && antwort.ok) statusFeld.textContent = text;
+      return antwort;
+    }
+    const sekunden = Math.min(2 * versuch, 10); // 2 s, 4 s, 6 s, 8 s, 10 s …
+    if (statusFeld) {
+      statusFeld.textContent = "MusicBrainz ist gerade überlastet. Neuer Versuch " + (versuch + 1)
+        + " von 7 in " + sekunden + " Sekunden …";
+    }
+    await mbPause(sekunden * 1000);
   }
 }
  
@@ -288,7 +298,7 @@ suche.addEventListener("submit", async (event) => {
     + encodeURIComponent(anfrage);
  
   treffer.textContent = "Suche läuft …";
-  const antwort = await musicbrainz(url);
+  const antwort = await musicbrainz(url, treffer);
   if (!antwort.ok) {
     treffer.textContent = "MusicBrainz-Fehler " + antwort.status + ". Versuch es gleich nochmal.";
     return;
