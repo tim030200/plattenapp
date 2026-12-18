@@ -147,9 +147,21 @@ async function sucheBarcode(code) {
   // Nur echte Treffer (die Suche liefert sonst auch ähnliche Nummern)
   const releases = daten.releases.filter((r) => varianten.has(r.barcode));
   if (releases.length === 0) {
+    // MusicBrainz kennt die Nummer nicht. Dann fragen wir andere Dienste,
+    // WELCHES Album das ist, und suchen es danach ganz normal bei MusicBrainz.
+    treffer.textContent = "MusicBrainz kennt " + code + " nicht, frage Apple Music und Discogs …";
+    const album = (await fragAppleMusic([...varianten])) || (await fragDiscogs(code));
+    if (album) {
+      document.getElementById("such-kuenstler").value = album.kuenstler;
+      document.getElementById("such-album").value = album.titel;
+      suche.requestSubmit(); // die normale Suche aus app.js
+      return;
+    }
     treffer.innerHTML = "";
     const hinweis = document.createElement("li");
-    hinweis.textContent = "Barcode " + code + " kennt MusicBrainz leider nicht. Such die Platte oben über Künstler und Album.";
+    hinweis.textContent = "Barcode " + code + " kennt leider keiner der Dienste."
+      + (discogsOhneToken ? " Mit einem Discogs-Token findet die App viel mehr Platten." : "")
+      + " Such die Platte oben über Künstler und Album.";
     treffer.append(hinweis);
     zeigeWeiterScannen();
     return;
@@ -201,5 +213,59 @@ function zeigeWeiterScannen() {
   knopf.addEventListener("click", starteScanner);
   zeile.append(knopf);
   treffer.append(zeile);
+}
+ 
+ 
+// ---------- Plan B: Wer kennt den Barcode sonst? ----------
+ 
+// Apple Music kennt die Barcodes vieler Alben (kostenlos, ohne Anmeldung).
+// itunes() kommt aus applemusic.js.
+async function fragAppleMusic(varianten) {
+  for (const v of varianten) {
+    try {
+      const daten = await itunes("https://itunes.apple.com/lookup?country=de&entity=album&upc=" + v);
+      const album = daten.results.find((r) => r.collectionName);
+      if (album) {
+        return { kuenstler: album.artistName, titel: aufraeumen(album.collectionName) };
+      }
+    } catch (fehler) {
+      // Apple nicht erreichbar: weiter mit Discogs
+    }
+  }
+  return null;
+}
+ 
+// Discogs ist DIE Datenbank für Vinyl und kennt fast jede Pressung.
+// Dafür braucht es einen kostenlosen Token (steht in der Tabelle einstellungen).
+let discogsOhneToken = false;
+ 
+async function fragDiscogs(code) {
+  const { data, error } = await db.from("einstellungen").select("discogs_token").maybeSingle();
+  const token = data?.discogs_token;
+  discogsOhneToken = !!error || !token;
+  if (discogsOhneToken) return null;
+ 
+  try {
+    const url = "https://api.discogs.com/database/search?type=release&per_page=5&barcode="
+      + encodeURIComponent(code) + "&token=" + encodeURIComponent(token.trim());
+    const antwort = await fetch(url);
+    if (!antwort.ok) return null;
+    const daten = await antwort.json();
+    const release = daten.results?.[0];
+    if (!release) return null;
+    // Discogs schreibt "Künstler - Album", manchmal mit "(2)" oder "*" am Künstler
+    const [kuenstler, ...rest] = release.title.split(" - ");
+    return {
+      kuenstler: kuenstler.replace(/\s*\(\d+\)$/, "").replace(/\*$/, ""),
+      titel: aufraeumen(rest.join(" - ")),
+    };
+  } catch (fehler) {
+    return null;
+  }
+}
+ 
+// "Stick Season (Deluxe Edition)" → "Stick Season", damit MusicBrainz es sicher findet
+function aufraeumen(titel) {
+  return titel.replace(/\s*[\(\[].*?[\)\]]\s*/g, " ").replace(/\s*-\s*(Single|EP)$/i, "").trim();
 }
  
