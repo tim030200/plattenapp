@@ -136,7 +136,7 @@ async function sucheBarcode(code) {
  
   let daten;
   try {
-    const antwort = await fetch(url);
+    const antwort = await musicbrainz(url); // aus app.js, wartet bei Bedarf
     if (!antwort.ok) throw new Error("MusicBrainz-Fehler " + antwort.status);
     daten = await antwort.json();
   } catch (fehler) {
