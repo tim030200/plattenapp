@@ -116,7 +116,9 @@ button:disabled {
 }
 
 #laeuft.aktiv {
-  background: linear-gradient(160deg, var(--akzent), #6d0f22);
+  /* --cover-farbe setzt farbe.js passend zum Cover; ohne bleibt es rot */
+  background: linear-gradient(160deg, var(--cover-farbe, var(--akzent)), var(--cover-farbe-dunkel, #6d0f22));
+  transition: background 0.6s;
 }
 
 /* "Auflegen rückgängig" – nur sichtbar, solange etwas läuft */
