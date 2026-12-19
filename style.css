@@ -1095,3 +1095,82 @@ select {
   flex: 1;
 }
  
+ 
+/* ---------- Zufalls-Playlist ---------- */
+.playlist-einstellungen {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+}
+ 
+.playlist-einstellungen .ordner-feld {
+  margin: 0;
+}
+ 
+#playlist-songs {
+  list-style: none;
+  counter-reset: song;
+  margin: 12px 0;
+  border-radius: var(--radius);
+  background: var(--karte);
+  overflow: hidden;
+}
+ 
+#playlist-songs li {
+  counter-increment: song;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--karte-hell);
+}
+ 
+#playlist-songs li:last-child {
+  border-bottom: none;
+}
+ 
+#playlist-songs li::before {
+  content: counter(song);
+  width: 20px;
+  text-align: right;
+  color: var(--text-leise);
+  font-size: 13px;
+}
+ 
+#playlist-songs img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+ 
+#playlist-songs .song-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+ 
+#playlist-songs .song-text strong,
+#playlist-songs .song-text span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+ 
+#playlist-songs .song-text span {
+  font-size: 13px;
+  color: var(--text-leise);
+}
+ 
+.playlist-knoepfe {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+ 
+.playlist-hilfe {
+  margin-top: 14px;
+  color: var(--text-leise);
+  font-size: 14px;
+}
+ 

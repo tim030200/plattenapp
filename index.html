@@ -78,6 +78,10 @@
         <strong>Entdecken</strong>
         <span>Alben, die dir gefallen könnten</span>
       </button>
+      <button data-ziel="bereich-playlist">
+        <strong>Zufalls-Playlist</strong>
+        <span>Songs deiner Platten als Apple-Music-Playlist</span>
+      </button>
       <button data-ziel="bereich-recap" class="recap-kachel">
         <strong>Monats-Recap</strong>
         <span>Dein Monat in Zahlen</span>
@@ -160,6 +164,39 @@
       <button id="vorschlaege-neu">Neue Vorschläge</button>
     </div>
  
+    <!-- Bereich: Zufalls-Playlist -->
+    <div id="bereich-playlist" class="bereich" hidden>
+      <button class="zurueck">‹ Zurück</button>
+      <h2>Zufalls-Playlist</h2>
+      <div class="playlist-einstellungen">
+        <label class="ordner-feld">
+          Songs
+          <select id="playlist-anzahl">
+            <option value="15">15</option>
+            <option value="25" selected>25</option>
+            <option value="40">40</option>
+            <option value="60">60</option>
+          </select>
+        </label>
+        <label class="ordner-feld">
+          Aus
+          <select id="playlist-ordner">
+            <option value="">Allen Platten</option>
+          </select>
+        </label>
+      </div>
+      <p id="playlist-info" class="hinweis"></p>
+      <ol id="playlist-songs"></ol>
+      <div class="playlist-knoepfe">
+        <button id="playlist-mischen" class="zweitrangig">🎲 Neu mischen</button>
+        <button id="playlist-anlegen">In Apple Music anlegen</button>
+      </div>
+      <details class="playlist-hilfe">
+        <summary>Funktioniert nicht? Kurzbefehl einrichten</summary>
+        <p>Die Playlist legt der Kurzbefehl <strong>Platten-Mix</strong> an. Den musst du einmal in der Kurzbefehle-App erstellen. Die Anleitung steht im Chat mit Claude.</p>
+      </details>
+    </div>
+ 
     <!-- Bereich: Monats-Recap -->
     <div id="bereich-recap" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -207,6 +244,7 @@
  
   <p id="ausgabe"></p>
  
+  <script src="cover.js"></script>
   <script src="app.js"></script>
   <script src="sammlung.js"></script>
   <script src="ordner.js"></script>
@@ -214,6 +252,7 @@
   <script src="applemusic.js"></script>
   <script src="entdecken.js"></script>
   <script src="zufall.js"></script>
+  <script src="playlist.js"></script>
   <script src="rueckgaengig.js"></script>
   <script src="recapbild.js"></script>
   <script src="jahreszeiten.js"></script>

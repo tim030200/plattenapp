@@ -1,21 +1,20 @@
-
 // =========================================================
 // Monats-Recap als Bild zum Teilen (Instagram-Story-Format 1080 × 1920)
 // Ablauf: "Als Bild teilen" → Bild wird gemalt → Vorschau → "Teilen"
 // =========================================================
-
+ 
 const BREITE = 1080;
 const HOEHE = 1920;
 const SCHRIFT = '-apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
-
+ 
 // Stil des Bildes: "ruhig" (aufgeräumt) oder "lebhaft" (bunte Bänder, Wellen, schräge Aufkleber)
 const STIL = "ruhig";
-
+ 
 let recapDatei = null; // das fertige Bild als Datei
-
+ 
 document.getElementById("recap-bild-knopf").addEventListener("click", erstelleRecapBild);
 document.getElementById("recap-bild-teilen").addEventListener("click", teileRecapBild);
-
+ 
 // Anderen Monat gewählt: altes Bild ausblenden
 for (const id of ["monat-zurueck", "monat-vor"]) {
   document.getElementById(id).addEventListener("click", () => {
@@ -23,29 +22,29 @@ for (const id of ["monat-zurueck", "monat-vor"]) {
     recapDatei = null;
   });
 }
-
-
+ 
+ 
 // ---------- Bild erstellen ----------
-
+ 
 async function erstelleRecapBild() {
   const knopf = document.getElementById("recap-bild-knopf");
   const status = document.getElementById("recap-bild-status");
   knopf.disabled = true;
   knopf.textContent = "Bild wird erstellt …";
   status.textContent = "";
-
+ 
   try {
     // 1. Daten des gewählten Monats holen (wie im Recap)
     const start = new Date(recapMonat.getFullYear(), recapMonat.getMonth(), 1);
     const ende = new Date(recapMonat.getFullYear(), recapMonat.getMonth() + 1, 1);
     const { data, error } = await db
       .from("hoerungen")
-      .select("platten(id, titel, kuenstler, mbid, songs)")
+      .select("platten(id, titel, kuenstler, mbid, cover_url, songs)")
       .gte("gehoert_am", start.toISOString())
       .lt("gehoert_am", ende.toISOString());
     if (error) throw new Error("Fehler: " + error.message);
     if (data.length === 0) throw new Error("In diesem Monat gibt es noch nichts zu teilen.");
-
+ 
     const zaehler = {};
     let minuten = 0;
     for (const hoerung of data) {
@@ -56,7 +55,7 @@ async function erstelleRecapBild() {
     }
     const rangliste = Object.values(zaehler).sort((a, b) => b.anzahl - a.anzahl);
     const nr1 = rangliste[0].platte;
-
+ 
     // Künstler:in des Monats: alle Hörungen pro Künstler zusammenzählen
     const proKuenstler = {};
     for (const eintrag of rangliste) {
@@ -65,13 +64,16 @@ async function erstelleRecapBild() {
       proKuenstler[name].anzahl += eintrag.anzahl; // rangliste ist sortiert: die erste Platte ist die meistgehörte
     }
     const topKuenstler = Object.values(proKuenstler).sort((a, b) => b.anzahl - a.anzahl)[0];
-
+ 
     // 2. Cover der Top 5 laden (gleichzeitig, das geht schneller)
     const top5 = rangliste.slice(0, 5);
-    const cover = await Promise.all(top5.map((eintrag) => eintrag.platte.mbid
-      ? ladeBild("https://coverartarchive.org/release/" + eintrag.platte.mbid + "/front-500")
-      : null));
-
+    //    Erst das schnelle Apple-Cover, und falls das nicht klappt, das Cover Art Archive
+    const cover = await Promise.all(top5.map(async (eintrag) => {
+      const url = coverUrl(eintrag.platte, 600); // aus cover.js
+      const ersatz = coverErsatz(eintrag.platte, 600);
+      return (url && await ladeBild(url)) || (ersatz && await ladeBild(ersatz)) || null;
+    }));
+ 
     // 3. Malen
     const canvas = document.createElement("canvas");
     canvas.width = BREITE;
@@ -85,7 +87,7 @@ async function erstelleRecapBild() {
       plattenAnzahl: rangliste.length,
       minuten: minuten,
     });
-
+ 
     // 4. Als Datei speichern und Vorschau zeigen
     const blob = await new Promise((fertig) => canvas.toBlob(fertig, "image/png"));
     recapDatei = new File([blob], "platten-recap.png", { type: "image/png" });
@@ -94,11 +96,11 @@ async function erstelleRecapBild() {
   } catch (fehler) {
     status.textContent = fehler.message;
   }
-
+ 
   knopf.disabled = false;
   knopf.textContent = "Als Bild teilen";
 }
-
+ 
 // Bild laden – "anonymous" ist nötig, damit wir das Cover ins Bild malen dürfen
 function ladeBild(url) {
   return new Promise((fertig) => {
@@ -109,10 +111,10 @@ function ladeBild(url) {
     bild.src = url;
   });
 }
-
-
+ 
+ 
 // ---------- Teilen ----------
-
+ 
 async function teileRecapBild() {
   if (!recapDatei) return;
   if (navigator.canShare && navigator.canShare({ files: [recapDatei] })) {
@@ -129,19 +131,19 @@ async function teileRecapBild() {
     link.click();
   }
 }
-
-
+ 
+ 
 // ---------- Malen ----------
-
+ 
 function maleRecap(ctx, r) {
   if (STIL === "lebhaft") maleLebhaft(ctx, r);
   else maleRuhig(ctx, r);
 }
-
+ 
 const PINK = "#ff2d6f";
 const ORANGE = "#ff8a3d";
 const LILA = "#8b2fd6";
-
+ 
 // Aufgeräumte Version: gerade Linien, ein einziges Farbband, klare Zahlen
 function maleRuhig(ctx, r) {
   // Hintergrund: Pink → Lila → Schwarz
@@ -152,16 +154,16 @@ function maleRuhig(ctx, r) {
   verlauf.addColorStop(1, "#000000");
   ctx.fillStyle = verlauf;
   ctx.fillRect(0, 0, BREITE, HOEHE);
-
+ 
   // Ein einziges, ruhiges Farbband für etwas Schwung
   band(ctx, 300, -0.32, 110, LILA, 0.3);
-
+ 
   // Kopf
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "left";
   schreibeText(ctx, "Dein Vinyl-Monat", 80, 150, "700 40px", 0.85);
   schreibeText(ctx, r.monatName, 80, 262, "900 100px");
-
+ 
   // Drei Zahlen nebeneinander
   const stunden = Math.floor(r.minuten / 60);
   const zahlen = [
@@ -175,7 +177,7 @@ function maleRuhig(ctx, r) {
     schreibeText(ctx, wert, x, 410, "800 72px");
     schreibeText(ctx, beschriftung, x, 458, "500 32px", 0.8);
   });
-
+ 
   // Künstler:in des Monats als dezente Pille
   ctx.font = "700 36px " + SCHRIFT;
   const pille = "Künstler:in des Monats: " + r.topKuenstler.name;
@@ -186,11 +188,11 @@ function maleRuhig(ctx, r) {
   ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.fillText(kuerzen(ctx, pille, pb - 64), BREITE / 2, 545);
-
+ 
   maleTop5(ctx, r, 870, 0);
   maleGrossePlatte(ctx, r, 1790);
 }
-
+ 
 function maleLebhaft(ctx, r) {
   // ---- Hintergrund: Pink → Lila → Schwarz ----
   const verlauf = ctx.createLinearGradient(0, 0, 0, HOEHE);
@@ -200,12 +202,12 @@ function maleLebhaft(ctx, r) {
   verlauf.addColorStop(1, "#000000");
   ctx.fillStyle = verlauf;
   ctx.fillRect(0, 0, BREITE, HOEHE);
-
+ 
   // ---- Bewegung: schräge Farbbänder ----
   band(ctx, 470, -0.32, 150, LILA, 0.55);
   band(ctx, 520, -0.32, 70, ORANGE, 0.9);
   band(ctx, 1150, 0.22, 46, PINK, 0.5);
-
+ 
   // ---- Bewegung: Schallwellen quer übers Bild ----
   ctx.lineWidth = 5;
   ctx.lineCap = "round";
@@ -219,13 +221,13 @@ function maleLebhaft(ctx, r) {
     }
     ctx.stroke();
   });
-
+ 
   // ---- Kopf: Monat als schräger "Sticker" ----
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "left";
   schreibeText(ctx, "Dein Vinyl-Monat", 80, 150, "700 40px", 0.9);
   aufkleber(ctx, 80, 190, r.monatName, "900 104px", "#ffffff", "#1c0414", -0.05);
-
+ 
   // ---- Drei Zahlen-Aufkleber, leicht verdreht ----
   const stunden = Math.floor(r.minuten / 60);
   const restMinuten = Math.round(r.minuten % 60);
@@ -234,11 +236,11 @@ function maleLebhaft(ctx, r) {
   aufkleber(ctx, 110, 462, r.plattenAnzahl + (r.plattenAnzahl === 1 ? " Platte" : " Platten"), "800 42px", "#ffffff", "#a3124f", 0.05);
   aufkleber(ctx, 520, 455, r.aufgelegt + "× aufgelegt", "800 46px", "#1c0414", "#ffffff", -0.06);
   aufkleber(ctx, 170, 548, "Künstler:in des Monats: " + r.topKuenstler.name, "700 38px", "#ffffff", "#a3124f", -0.02, 840);
-
+ 
   maleTop5(ctx, r, 905, -0.035);
   maleGrossePlatte(ctx, r, 1790);
 }
-
+ 
 // Die Top 5 auf einer Karte (winkel = wie schräg sie liegt)
 function maleTop5(ctx, r, mitteY, winkel) {
   ctx.save();
@@ -254,7 +256,7 @@ function maleTop5(ctx, r, mitteY, winkel) {
   ctx.roundRect(-kb / 2, -kh / 2, kb, kh, 34);
   ctx.fill();
   ctx.shadowColor = "transparent";
-
+ 
   ctx.textAlign = "left";
   ctx.fillStyle = PINK;
   schreibeText(ctx, "Deine Top 5", -kb / 2 + 44, -kh / 2 + 68, "800 44px");
@@ -289,12 +291,12 @@ function maleTop5(ctx, r, mitteY, winkel) {
   });
   ctx.restore();
 }
-
+ 
 // Unten: große Schallplatte mit dem Cover als Etikett und Schrift im Bogen
 function maleGrossePlatte(ctx, r, py) {
   const px = BREITE / 2;
   const radius = 600;
-
+ 
   // Bewegungsbögen um die Platte (sieht aus, als würde sie sich drehen)
   ctx.lineCap = "round";
   [[650, 12, 0.55], [700, 8, 0.35], [750, 5, 0.2]].forEach(([rr, breite, deckkraft]) => {
@@ -307,7 +309,7 @@ function maleGrossePlatte(ctx, r, py) {
     ctx.arc(px, py, rr, Math.PI * 1.68, Math.PI * 1.9);
     ctx.stroke();
   });
-
+ 
   // Platte
   ctx.save();
   ctx.shadowColor = "rgba(255, 45, 111, 0.45)";
@@ -324,7 +326,7 @@ function maleGrossePlatte(ctx, r, py) {
     ctx.arc(px, py, rr, 0, Math.PI * 2);
     ctx.stroke();
   }
-
+ 
   // Großes Etikett mit dem Cover der Platte des Monats
   const etikett = radius * 0.58;
   ctx.save();
@@ -342,7 +344,7 @@ function maleGrossePlatte(ctx, r, py) {
   ctx.beginPath();
   ctx.arc(px, py, 16, 0, Math.PI * 2);
   ctx.fill();
-
+ 
   // Schrift im Schwung der Platte: innen "Platte des Monats", außen Titel und Künstler
   ctx.fillStyle = "#ffffff";
   textImBogen(ctx, "PLATTE DES MONATS", px, py, etikett + 48, -Math.PI / 2, "800 46px " + SCHRIFT, 6);
@@ -352,7 +354,7 @@ function maleGrossePlatte(ctx, r, py) {
   textImBogen(ctx, kuerzen(ctx, titelZeile, 760), px, py, radius - 46, -Math.PI / 2, "600 36px " + SCHRIFT, 2);
   ctx.globalAlpha = 1;
 }
-
+ 
 // Schräges Farbband quer über das Bild
 function band(ctx, y, winkel, dicke, farbe, deckkraft) {
   ctx.save();
@@ -363,7 +365,7 @@ function band(ctx, y, winkel, dicke, farbe, deckkraft) {
   ctx.fillRect(-BREITE, -dicke / 2, BREITE * 2, dicke);
   ctx.restore();
 }
-
+ 
 // Text auf einem farbigen, leicht verdrehten Kasten – wie ein Aufkleber
 function aufkleber(ctx, x, y, inhalt, schrift, hintergrund, textfarbe, winkel, maxBreite = 900) {
   ctx.save();
@@ -384,7 +386,7 @@ function aufkleber(ctx, x, y, inhalt, schrift, hintergrund, textfarbe, winkel, m
   ctx.fillText(inhalt, 0, groesse * 0.04);
   ctx.restore();
 }
-
+ 
 // Text entlang eines Kreisbogens schreiben (Buchstabe für Buchstabe)
 function textImBogen(ctx, inhalt, cx, cy, radius, mitteWinkel, schrift, abstand) {
   ctx.save();
@@ -406,7 +408,7 @@ function textImBogen(ctx, inhalt, cx, cy, radius, mitteWinkel, schrift, abstand)
   });
   ctx.restore();
 }
-
+ 
 // Einen Text in einer bestimmten Schrift und Deckkraft schreiben
 function schreibeText(ctx, inhalt, x, y, schrift, deckkraft = 1) {
   ctx.font = schrift + " " + SCHRIFT;
@@ -414,7 +416,7 @@ function schreibeText(ctx, inhalt, x, y, schrift, deckkraft = 1) {
   ctx.fillText(inhalt, x, y);
   ctx.globalAlpha = 1;
 }
-
+ 
 // Text mit "…" kürzen, bis er in die Breite passt
 function kuerzen(ctx, inhalt, maxBreite) {
   if (ctx.measureText(inhalt).width <= maxBreite) return inhalt;
@@ -423,7 +425,7 @@ function kuerzen(ctx, inhalt, maxBreite) {
   }
   return inhalt.trim() + "…";
 }
-
+ 
 // Ersatz, wenn es kein Cover gibt: eine Schallplatte mit rotem Etikett
 function maleSchallplatte(ctx, x, y, radius) {
   ctx.fillStyle = "#0e0e0f";
@@ -447,3 +449,4 @@ function maleSchallplatte(ctx, x, y, radius) {
   ctx.arc(x, y, 10, 0, Math.PI * 2);
   ctx.fill();
 }
+ 

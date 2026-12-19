@@ -66,13 +66,8 @@ async function ladePlatten() {
     const kopf = document.createElement("summary");
  
     // Kopf: Cover, Name, wie oft gehört, Auflegen-Button
-    if (platte.mbid) {
-      const cover = document.createElement("img");
-      cover.src = "https://coverartarchive.org/release/" + platte.mbid + "/front-250";
-      cover.width = 60;
-      cover.onerror = () => cover.remove();
-      kopf.append(cover);
-    }
+    const cover = coverBildElement(platte, 120, 60); // aus cover.js
+    if (cover) kopf.append(cover);
     let text = platte.kuenstler + " – " + platte.titel;
     if (platte.jahr) text += " (" + platte.jahr + ")";
     const anzahl = platte.hoerungen[0]?.count || 0;
@@ -119,6 +114,7 @@ async function ladePlatten() {
     liste.append(eintrag);
   }
   filtereSammlung();
+  holeFehlendeCover(data); // fehlende schnelle Cover im Hintergrund suchen (cover.js)
 }
  
 // Macht aus Millisekunden "3:45"
@@ -159,7 +155,7 @@ async function ladeLaeuftGerade() {
   const laeuft = document.getElementById("laeuft");
   const { data, error } = await db
     .from("hoerungen")
-    .select("gehoert_am, platten(titel, kuenstler, mbid)")
+    .select("gehoert_am, platten(id, titel, kuenstler, mbid, cover_url)")
     .order("gehoert_am", { ascending: false })
     .limit(1);
   if (error || data.length === 0) {
@@ -190,13 +186,14 @@ async function ladeLaeuftGerade() {
  
   // Cover als Etikett auf die Platte legen
   const cover = document.getElementById("laeuft-cover");
-  cover.onerror = () => { cover.hidden = true; }; // kein Cover: rotes Etikett bleibt
-  if (platte.mbid) {
-    cover.hidden = false;
-    cover.src = "https://coverartarchive.org/release/" + platte.mbid + "/front-250";
-  } else {
-    cover.hidden = true;
-  }
+  const url = coverUrl(platte, 600); // aus cover.js
+  const ersatz = coverErsatz(platte, 600);
+  cover.onerror = () => {
+    if (ersatz && cover.src !== ersatz) cover.src = ersatz; // Apple klappt nicht: Cover Art Archive
+    else cover.hidden = true; // gar kein Cover: rotes Etikett bleibt
+  };
+  cover.hidden = !url;
+  if (url && cover.src !== url) cover.src = url;
  
   if (neuAufgelegt) packeAus();
 }
@@ -407,7 +404,7 @@ async function ladeRecap() {
   const recap = document.getElementById("recap");
   const { data, error } = await db
     .from("hoerungen")
-    .select("platten(id, titel, kuenstler, mbid, songs)")
+    .select("platten(id, titel, kuenstler, mbid, cover_url, songs)")
     .gte("gehoert_am", start.toISOString())
     .lt("gehoert_am", ende.toISOString());
   if (error) {
@@ -435,13 +432,8 @@ async function ladeRecap() {
   const ueberschrift = document.createElement("h3");
   ueberschrift.textContent = "Deine Platte des Monats";
   recap.append(ueberschrift);
-  if (nr1.platte.mbid) {
-    const cover = document.createElement("img");
-    cover.src = "https://coverartarchive.org/release/" + nr1.platte.mbid + "/front-500";
-    cover.width = 200;
-    cover.onerror = () => cover.remove();
-    recap.append(cover);
-  }
+  const nr1Cover = coverBildElement(nr1.platte, 400, 200);
+  if (nr1Cover) recap.append(nr1Cover);
   const nr1Text = document.createElement("p");
   nr1Text.textContent = nr1.platte.kuenstler + " – " + nr1.platte.titel + " · " + nr1.anzahl + "×";
   recap.append(nr1Text);
