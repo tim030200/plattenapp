@@ -120,12 +120,17 @@ function zeigePlaylist(plattenAnzahl) {
   }
 }
 
-// Übergibt die Songs an den Kurzbefehl – eine Zeile pro Song, nur der Songtitel.
-// Der Kurzbefehl sucht jeden Titel in Tims Apple-Music-Mediathek ("Musik suchen").
+// Übergibt die Songs an den Kurzbefehl – eine Zeile pro Song: "Songtitel|Künstler".
+// Der Kurzbefehl trennt am "|" und sucht in der Apple-Music-Mediathek
+// nach Titel enthält … UND Künstler:in enthält … ("Musik suchen").
+function sauber(text) {
+  return String(text || "").replace(/\|/g, " ").replace(/\s+/g, " ").trim();
+}
+
 function legePlaylistAn() {
   if (playlistAuswahl.length === 0) return;
   const text = playlistAuswahl
-    .map((song) => song.titel.replace(/\s+/g, " ").trim())
+    .map((song) => sauber(song.titel) + "|" + sauber(song.platte.kuenstler))
     .join("\n");
   window.location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(KURZBEFEHL)
     + "&input=text&text=" + encodeURIComponent(text);
