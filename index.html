@@ -13,13 +13,13 @@
 </head>
 <body>
   <h1>Meine Platten</h1>
- 
+
   <form id="login">
     <input id="email" type="email" placeholder="E-Mail" required>
     <input id="passwort" type="password" placeholder="Passwort" required>
     <button>Einloggen</button>
   </form>
- 
+
   <!-- Alles hier drin sieht man erst nach dem Login -->
   <section id="app" hidden>
     <!-- Läuft gerade: große Schallplatte mit dem Cover als Etikett -->
@@ -56,14 +56,17 @@
       <strong id="laeuft-titel"></strong>
       <span id="laeuft-kuenstler"></span>
       <button id="laeuft-rueckgaengig">Auflegen rückgängig</button>
+      <!-- Songs & Liedtexte der Platte (texte.js) -->
+      <button id="texte-knopf">Songs &amp; Texte</button>
+      <div id="laeuft-texte" hidden></div>
     </div>
- 
+
     <!-- Was lege ich heute auf? (nur auf der Startseite zu sehen) -->
     <div id="start-zufall">
       <button id="zufall-knopf">Was lege ich heute auf?</button>
       <div id="zufall" hidden></div>
     </div>
- 
+
     <!-- Startseite: Kacheln -->
     <nav id="menue">
       <button data-ziel="bereich-sammlung">
@@ -87,7 +90,7 @@
         <span>Dein Monat in Zahlen</span>
       </button>
     </nav>
- 
+
     <!-- Bereich: Sammlung -->
     <div id="bereich-sammlung" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -109,7 +112,7 @@
       <p id="sammlung-leer" class="hinweis" hidden>Keine Platte gefunden.</p>
       <ul id="liste"></ul>
     </div>
- 
+
     <!-- Bereich: Platte hinzufügen -->
     <div id="bereich-hinzufuegen" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -133,14 +136,14 @@
         </form>
         <button id="scan-abbrechen" type="button" class="zweitrangig">Abbrechen</button>
       </div>
- 
+
       <form id="suche">
         <input id="such-kuenstler" placeholder="Künstler">
         <input id="such-album" placeholder="Album">
         <button>Suchen</button>
       </form>
       <ul id="treffer"></ul>
- 
+
       <details>
         <summary>Nicht gefunden? Von Hand eintragen</summary>
         <form id="neu">
@@ -151,7 +154,7 @@
         </form>
       </details>
     </div>
- 
+
     <!-- Bereich: Entdecken -->
     <div id="bereich-entdecken" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -163,7 +166,7 @@
       <div id="vorschlaege-geheim" class="vorschlag-raster"></div>
       <button id="vorschlaege-neu">Neue Vorschläge</button>
     </div>
- 
+
     <!-- Bereich: Zufalls-Playlist -->
     <div id="bereich-playlist" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -196,7 +199,7 @@
         <p>Die Playlist legt der Kurzbefehl <strong>Platten-Mix</strong> an. Den musst du einmal in der Kurzbefehle-App erstellen. Die Anleitung steht im Chat mit Claude.</p>
       </details>
     </div>
- 
+
     <!-- Bereich: Monats-Recap -->
     <div id="bereich-recap" class="bereich" hidden>
       <button class="zurueck">‹ Zurück</button>
@@ -207,7 +210,7 @@
         <button id="monat-vor">▶</button>
       </p>
       <div id="recap"></div>
- 
+
       <!-- Recap als Bild für Instagram & Co. -->
       <button id="recap-bild-knopf">Als Bild teilen</button>
       <p id="recap-bild-status" class="hinweis"></p>
@@ -217,7 +220,7 @@
       </div>
     </div>
   </section>
- 
+
   <!-- Fenster "Sammlung teilen" -->
   <dialog id="teilen-dialog">
     <button id="teilen-zu" class="zurueck">‹ Schließen</button>
@@ -241,9 +244,9 @@
       </div>
     </div>
   </dialog>
- 
+
   <p id="ausgabe"></p>
- 
+
   <script src="cover.js"></script>
   <script src="app.js"></script>
   <script src="sammlung.js"></script>
@@ -253,6 +256,7 @@
   <script src="entdecken.js"></script>
   <script src="zufall.js"></script>
   <script src="playlist.js"></script>
+  <script src="texte.js"></script>
   <script src="rueckgaengig.js"></script>
   <script src="recapbild.js"></script>
   <script src="jahreszeiten.js"></script>
@@ -261,4 +265,3 @@
   <script src="barcode.js"></script>
 </body>
 </html>
- 

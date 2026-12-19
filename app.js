@@ -86,6 +86,12 @@ async function ladePlatten() {
     // Direkt unter dem Namen: Ordner auswählen
     karte.append(ordnerAuswahl(platte));
 
+    // Gleich darunter: Album in Apple Music öffnen (z. B. zur Mediathek hinzufügen – für den Platten-Mix)
+    const appleKnopf = document.createElement("button");
+    appleKnopf.textContent = "In Apple Music öffnen";
+    appleKnopf.addEventListener("click", () => oeffneAlbumInAppleMusic(platte, appleKnopf));
+    karte.append(appleKnopf);
+
     // Songs, jeweils mit Link zu Apple Music
     const songliste = document.createElement("ul");
     for (const song of platte.songs || []) {
@@ -102,12 +108,6 @@ async function ladePlatten() {
     karte.addEventListener("toggle", () => {
       if (karte.open) verlinkeAppleMusic(platte, songliste);
     });
-
-    // Album in Apple Music öffnen (z. B. um es zur Mediathek hinzuzufügen – für den Platten-Mix)
-    const appleKnopf = document.createElement("button");
-    appleKnopf.textContent = "In Apple Music öffnen";
-    appleKnopf.addEventListener("click", () => oeffneAlbumInAppleMusic(platte, appleKnopf));
-    karte.append(appleKnopf);
 
     const loeschen = document.createElement("button");
     loeschen.textContent = "Löschen";
@@ -167,7 +167,26 @@ async function legeAuf(platte) {
     ausgabe.textContent = "Fehler: " + error.message;
     return;
   }
+  // Erst nach oben zum Plattenspieler scrollen, damit man die Auflege-Animation sieht
+  await scrolleNachOben();
   ladePlatten();
+}
+
+// Scrollt sanft ganz nach oben und wartet, bis man oben angekommen ist (höchstens ~1 Sekunde)
+function scrolleNachOben() {
+  return new Promise((fertig) => {
+    if (window.scrollY < 5) return fertig();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const start = Date.now();
+    (function pruefe() {
+      if (window.scrollY < 5 || Date.now() - start > 1000) {
+        window.scrollTo(0, 0);
+        fertig();
+      } else {
+        requestAnimationFrame(pruefe);
+      }
+    })();
+  });
 }
 
 async function loeschePlatte(platte) {

@@ -2,7 +2,7 @@
    Plattenapp – Design
    Tipp: Ändere --akzent, dann bekommt die ganze App eine neue Farbe.
    ========================================================= */
- 
+
 /* ---------- Farben ---------- */
 :root {
   --hintergrund: #0f0f10;
@@ -14,18 +14,18 @@
   --radius: 14px;
   color-scheme: dark;
 }
- 
- 
+
+
 /* ---------- Grundlayout ---------- */
 * {
   box-sizing: border-box;
 }
- 
+
 /* Was "hidden" hat, bleibt unsichtbar – egal was andere Regeln sagen */
 [hidden] {
   display: none !important;
 }
- 
+
 body {
   margin: 0 auto;
   max-width: 640px;
@@ -35,39 +35,39 @@ body {
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   -webkit-text-size-adjust: 100%;
 }
- 
+
 h1 {
   font-size: 34px;
   letter-spacing: -0.5px;
   margin: 8px 0 20px;
 }
- 
+
 h2 {
   font-size: 22px;
   margin: 36px 0 12px;
 }
- 
+
 a {
   color: inherit;
   text-decoration: none;
 }
- 
+
 ul, ol {
   margin: 0;
   padding: 0;
 }
- 
+
 #ausgabe {
   color: var(--akzent);
 }
- 
- 
+
+
 /* ---------- Formulare und Buttons ---------- */
 form {
   display: grid;
   gap: 8px;
 }
- 
+
 input {
   width: 100%;
   font-size: 16px; /* ab 16px zoomt das iPhone beim Tippen nicht rein */
@@ -77,11 +77,11 @@ input {
   background: var(--karte);
   color: var(--text);
 }
- 
+
 input::placeholder {
   color: var(--text-leise);
 }
- 
+
 button {
   font: inherit;
   font-weight: 600;
@@ -92,16 +92,16 @@ button {
   color: white;
   cursor: pointer;
 }
- 
+
 button:active {
   transform: scale(0.97);
 }
- 
+
 button:disabled {
   opacity: 0.5;
 }
- 
- 
+
+
 /* ---------- Läuft gerade ---------- */
 #laeuft {
   display: flex;
@@ -114,11 +114,11 @@ button:disabled {
   background: var(--karte);
   text-align: center;
 }
- 
+
 #laeuft.aktiv {
   background: linear-gradient(160deg, var(--akzent), #6d0f22);
 }
- 
+
 /* "Auflegen rückgängig" – nur sichtbar, solange etwas läuft */
 #laeuft-rueckgaengig {
   margin-top: 12px;
@@ -128,11 +128,11 @@ button:disabled {
   font-size: 14px;
   font-weight: 500;
 }
- 
+
 #laeuft:not(.aktiv) #laeuft-rueckgaengig {
   display: none;
 }
- 
+
 /* Plattenspieler: hält Platte und Tonarm zusammen */
 .plattenspieler {
   position: relative;
@@ -140,7 +140,7 @@ button:disabled {
   height: 200px;
   margin-bottom: 16px;
 }
- 
+
 /* Tonarm: dreht sich um seinen Drehpunkt (20px / 26px im Bild) */
 .tonarm {
   position: absolute;
@@ -151,13 +151,13 @@ button:disabled {
   transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1);
   filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
 }
- 
+
 /* Läuft etwas, liegt die Nadel auf der Platte.
    --fortschritt geht in 60 Minuten von 0 auf 1: der Arm wandert langsam nach innen */
 #laeuft.aktiv .tonarm {
   transform: rotate(calc(20deg + 10deg * var(--fortschritt, 0)));
 }
- 
+
 /* Jahreszeiten: Schnee, Blüten & Co. liegen über der Karte – Tippen geht trotzdem durch */
 .jahreszeit {
   position: absolute;
@@ -168,7 +168,7 @@ button:disabled {
   pointer-events: none;
   z-index: 3;
 }
- 
+
 /* Die Schallplatte: Rillen und ein Lichtreflex, nur aus CSS gemalt */
 .platte {
   --etikett: 60%; /* Größe des Covers auf der Platte */
@@ -182,7 +182,7 @@ button:disabled {
     repeating-radial-gradient(circle, #1b1b1b 0 1.5px, #0b0b0b 1.5px 3px);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
 }
- 
+
 /* Rotes Etikett – falls es kein Cover gibt */
 .platte::before {
   content: "";
@@ -194,7 +194,7 @@ button:disabled {
   border-radius: 50%;
   background: var(--akzent);
 }
- 
+
 /* Das Cover als rundes Etikett */
 .platte img {
   position: absolute;
@@ -205,7 +205,7 @@ button:disabled {
   border-radius: 50%;
   object-fit: cover;
 }
- 
+
 /* Das Loch in der Mitte */
 .platte::after {
   content: "";
@@ -218,18 +218,18 @@ button:disabled {
   border-radius: 50%;
   background: var(--hintergrund);
 }
- 
+
 /* 33⅓ Umdrehungen pro Minute = 1,8 Sekunden pro Umdrehung */
 #laeuft.aktiv .platte {
   animation: drehen 1.8s linear infinite;
 }
- 
+
 @keyframes drehen {
   to { transform: rotate(360deg); }
 }
- 
+
 /* ---------- Aus der Hülle ziehen (beim Auflegen) ---------- */
- 
+
 /* Die Hülle liegt genau über der Platte, ist aber normalerweise unsichtbar */
 .huelle {
   position: absolute;
@@ -240,7 +240,7 @@ button:disabled {
   opacity: 0;
   pointer-events: none;
 }
- 
+
 /* 1. Hülle taucht links auf, 2. bleibt kurz liegen, 3. rutscht weg und verschwindet */
 @keyframes huelle-weg {
   0%   { opacity: 0; translate: -62px 0; scale: 0.92; }
@@ -248,44 +248,44 @@ button:disabled {
   72%  { opacity: 1; translate: -62px 0; rotate: 0deg; }
   100% { opacity: 0; translate: -130px 12px; rotate: -8deg; }
 }
- 
+
 /* Die Platte steckt erst in der Hülle und gleitet dann nach rechts raus */
 @keyframes rausziehen {
   from { translate: -62px 0; }
   to   { translate: 0 0; }
 }
- 
+
 #laeuft.auspacken .huelle {
   animation: huelle-weg 1.6s ease both;
 }
- 
+
 /* Während des Auspackens dreht sich die Platte noch nicht */
 #laeuft.auspacken .platte {
   animation: rausziehen 0.85s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s both;
 }
- 
+
 /* Der Tonarm wartet so lange neben der Platte */
 #laeuft.auspacken .tonarm {
   transform: rotate(-6deg);
   transition-duration: 0.4s;
 }
- 
+
 #laeuft-status {
   font-size: 13px;
   font-weight: 600;
   opacity: 0.8;
 }
- 
+
 #laeuft-titel {
   font-size: 22px;
   line-height: 1.2;
 }
- 
+
 #laeuft-kuenstler {
   opacity: 0.85;
 }
- 
- 
+
+
 @media (prefers-reduced-motion: reduce) {
   #laeuft.aktiv .platte,
   .bereich { animation: none; }
@@ -293,15 +293,15 @@ button:disabled {
   #laeuft.auspacken .platte,
   #laeuft.auspacken .huelle { animation: none; }
 }
- 
- 
+
+
 /* ---------- Was lege ich heute auf? ---------- */
- 
+
 /* Nur auf der Startseite zeigen: verschwindet, sobald ein Bereich offen ist */
 #app:has(#menue[hidden]) #start-zufall {
   display: none;
 }
- 
+
 #zufall-knopf {
   width: 100%;
   margin-top: 8px;
@@ -311,7 +311,7 @@ button:disabled {
   color: var(--akzent);
   font-size: 17px;
 }
- 
+
 #zufall {
   display: flex;
   align-items: center;
@@ -322,7 +322,7 @@ button:disabled {
   background: var(--karte);
   animation: reinschieben 0.25s ease-out;
 }
- 
+
 #zufall img {
   flex: none;
   width: 96px;
@@ -330,55 +330,55 @@ button:disabled {
   border-radius: 10px;
   object-fit: cover;
 }
- 
+
 #zufall > div {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
- 
+
 #zufall strong {
   font-size: 17px;
   line-height: 1.25;
 }
- 
+
 #zufall span {
   color: var(--text-leise);
 }
- 
+
 #zufall small {
   font-size: 13px;
   color: var(--akzent);
 }
- 
+
 .zufall-knoepfe {
   display: flex;
   gap: 8px;
   margin-top: 10px;
 }
- 
+
 .zufall-knoepfe button {
   padding: 9px 12px;
   font-size: 14px;
 }
- 
+
 .zufall-knoepfe .zweitrangig {
   background: var(--karte-hell);
 }
- 
+
 @media (prefers-reduced-motion: reduce) {
   #zufall { animation: none; }
 }
- 
- 
+
+
 /* ---------- Startseite: Kacheln ---------- */
 #menue {
   display: grid;
   gap: 10px;
   margin-top: 16px;
 }
- 
+
 #menue button {
   position: relative;
   display: flex;
@@ -390,17 +390,17 @@ button:disabled {
   background: var(--karte);
   text-align: left;
 }
- 
+
 #menue button strong {
   font-size: 19px;
 }
- 
+
 #menue button span {
   font-size: 14px;
   font-weight: 400;
   color: var(--text-leise);
 }
- 
+
 /* Pfeil rechts in jeder Kachel */
 #menue button::after {
   content: "›";
@@ -412,31 +412,31 @@ button:disabled {
   font-weight: 400;
   color: var(--text-leise);
 }
- 
+
 /* Die Recap-Kachel leuchtet wie bei Apple Music */
 #menue .recap-kachel {
   background: linear-gradient(135deg, var(--akzent), #6d0f22);
 }
- 
+
 #menue .recap-kachel span,
 #menue .recap-kachel::after {
   color: rgba(255, 255, 255, 0.8);
 }
- 
- 
+
+
 /* ---------- Bereiche (Sammlung, Hinzufügen, Recap) ---------- */
 .bereich {
   animation: reinschieben 0.25s ease-out;
 }
- 
+
 @keyframes reinschieben {
   from { opacity: 0; transform: translateX(24px); }
 }
- 
+
 .bereich h2 {
   margin-top: 8px;
 }
- 
+
 .zurueck {
   margin-top: 12px;
   padding: 8px 0;
@@ -444,20 +444,20 @@ button:disabled {
   color: var(--akzent);
   font-weight: 500;
 }
- 
- 
+
+
 /* ---------- Sammlung ---------- */
 #liste {
   list-style: none;
 }
- 
+
 #liste details {
   margin-bottom: 10px;
   border-radius: var(--radius);
   background: var(--karte);
   overflow: hidden;
 }
- 
+
 summary {
   display: flex;
   align-items: center;
@@ -467,11 +467,11 @@ summary {
   cursor: pointer;
   font-weight: 600;
 }
- 
+
 summary::-webkit-details-marker {
   display: none;
 }
- 
+
 summary img,
 #treffer img {
   flex: none;
@@ -480,27 +480,27 @@ summary img,
   border-radius: 8px;
   object-fit: cover;
 }
- 
+
 summary button {
   flex: none;
   margin-left: auto; /* schiebt den Button ganz nach rechts */
   padding: 10px 12px;
   font-size: 14px;
 }
- 
+
 /* Songliste im aufgeklappten Album */
 #liste details ul {
   list-style: none;
   padding: 0 14px;
 }
- 
+
 #liste details li a {
   display: block;
   padding: 11px 0;
   border-top: 1px solid var(--karte-hell);
   white-space: pre-wrap;
 }
- 
+
 /* Löschen-Button: dezent statt knallig */
 #liste details > button {
   margin: 4px 14px 14px;
@@ -509,8 +509,8 @@ summary button {
   color: var(--akzent);
   font-weight: 500;
 }
- 
- 
+
+
 /* ---------- Sammlung durchsuchen und sortieren ---------- */
 .sammlung-werkzeuge {
   display: grid;
@@ -518,19 +518,19 @@ summary button {
   gap: 8px;
   margin-bottom: 12px;
 }
- 
+
 /* Auf schmalen Handys untereinander statt nebeneinander */
 @media (max-width: 440px) {
   .sammlung-werkzeuge {
     grid-template-columns: minmax(0, 1fr);
   }
 }
- 
+
 input[type="search"] {
   -webkit-appearance: none;
   appearance: none;
 }
- 
+
 select {
   font: inherit;
   font-size: 16px;
@@ -540,8 +540,8 @@ select {
   background: var(--karte);
   color: var(--text);
 }
- 
- 
+
+
 /* ---------- Ordner ---------- */
 .ordner-leiste {
   display: flex;
@@ -549,7 +549,7 @@ select {
   gap: 8px;
   margin-bottom: 12px;
 }
- 
+
 .ordner-chip {
   flex: none;
   padding: 9px 14px;
@@ -558,23 +558,23 @@ select {
   color: var(--text);
   font-size: 15px;
 }
- 
+
 .ordner-chip.aktiv {
   background: var(--akzent);
   color: white;
 }
- 
+
 .ordner-chip.neu {
   border: 1.5px dashed var(--text-leise);
   background: transparent;
   color: var(--text-leise);
 }
- 
+
 #ordner-neu {
   grid-template-columns: minmax(0, 1fr) auto;
   margin-bottom: 12px;
 }
- 
+
 /* "Ordner: …" im aufgeklappten Album */
 .ordner-feld {
   display: flex;
@@ -584,26 +584,26 @@ select {
   color: var(--text-leise);
   font-size: 14px;
 }
- 
+
 .ordner-feld select {
   flex: 1;
   padding: 8px 10px;
 }
- 
+
 /* "Neue Platten in …" im Bereich Platte hinzufügen */
 .ziel-ordner {
   margin: 0 0 12px;
   font-size: 15px;
 }
- 
- 
+
+
 /* ---------- Suche ---------- */
 #treffer {
   list-style: none;
   margin-top: 10px;
   color: var(--text-leise);
 }
- 
+
 #treffer li {
   display: flex;
   align-items: center;
@@ -615,48 +615,48 @@ select {
   color: var(--text);
   font-size: 14px;
 }
- 
+
 #treffer span {
   flex: 1;
 }
- 
+
 #treffer button {
   flex: none;
   padding: 10px 12px;
   font-size: 14px;
 }
- 
+
 /* "Von Hand eintragen" */
 #bereich-hinzufuegen > details {
   margin-top: 12px;
 }
- 
+
 #bereich-hinzufuegen > details summary {
   padding: 8px 0;
   color: var(--text-leise);
   font-weight: 400;
 }
- 
- 
+
+
 /* ---------- Entdecken ---------- */
 .hinweis {
   margin: 0 0 14px;
   font-size: 14px;
   color: var(--text-leise);
 }
- 
+
 #bereich-entdecken h3 {
   margin: 24px 0 10px;
   font-size: 18px;
 }
- 
+
 .vorschlag-raster {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   color: var(--text-leise);
 }
- 
+
 .vorschlag {
   color: var(--text);
   display: flex;
@@ -666,7 +666,7 @@ select {
   border-radius: var(--radius);
   background: var(--karte);
 }
- 
+
 .vorschlag img {
   width: 100%;
   aspect-ratio: 1;
@@ -674,24 +674,24 @@ select {
   border-radius: 8px;
   object-fit: cover;
 }
- 
+
 .vorschlag strong {
   font-size: 15px;
   line-height: 1.25;
 }
- 
+
 .vorschlag span {
   font-size: 14px;
   color: var(--text-leise);
 }
- 
+
 .vorschlag small {
   margin-top: 6px;
   font-size: 12px;
   color: var(--akzent);
 }
- 
- 
+
+
 #vorschlaege-neu {
   width: 100%;
   margin-top: 22px;
@@ -700,21 +700,21 @@ select {
   background: transparent;
   color: var(--akzent);
 }
- 
- 
+
+
 /* ---------- Monats-Recap ---------- */
 .monatswahl {
   display: flex;
   align-items: center;
   gap: 12px;
 }
- 
+
 #monat-name {
   flex: 1;
   text-align: center;
   font-size: 18px;
 }
- 
+
 #monat-zurueck,
 #monat-vor {
   width: 40px;
@@ -723,20 +723,20 @@ select {
   border-radius: 50%;
   background: var(--karte);
 }
- 
+
 #recap {
   padding: 24px 20px;
   border-radius: 22px;
   background: linear-gradient(160deg, var(--akzent) 0%, #6d0f22 100%);
   text-align: center;
 }
- 
+
 #recap h3 {
   margin: 0 0 16px;
   font-size: 15px;
   opacity: 0.85;
 }
- 
+
 #recap img {
   display: block;
   width: 200px;
@@ -746,21 +746,21 @@ select {
   object-fit: cover;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
- 
+
 /* Name der Platte des Monats */
 #recap p:first-of-type {
   margin: 0 0 6px;
   font-size: 20px;
   font-weight: 700;
 }
- 
+
 /* Zahlen-Zeile */
 #recap p:nth-of-type(2) {
   margin: 0;
   font-size: 14px;
   opacity: 0.9;
 }
- 
+
 #recap ol {
   margin-top: 18px;
   padding: 12px 16px 12px 36px;
@@ -768,12 +768,12 @@ select {
   background: rgba(0, 0, 0, 0.25);
   text-align: left;
 }
- 
+
 #recap li {
   padding: 6px 0;
 }
- 
- 
+
+
 /* ---------- Recap als Bild zum Teilen ---------- */
 #recap-bild-knopf {
   width: 100%;
@@ -783,20 +783,20 @@ select {
   background: transparent;
   color: var(--akzent);
 }
- 
+
 #recap-bild-status {
   margin-top: 10px;
 }
- 
+
 #recap-bild-status:empty {
   display: none;
 }
- 
+
 #recap-bild {
   margin-top: 16px;
   text-align: center;
 }
- 
+
 #recap-bild img {
   display: block;
   width: 100%;
@@ -805,23 +805,23 @@ select {
   border-radius: 16px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
- 
+
 #recap-bild-teilen {
   width: 100%;
   max-width: 300px;
 }
- 
- 
+
+
 /* ---------- Sammlung teilen (in der App) ---------- */
 .zweitrangig {
   background: var(--karte-hell);
 }
- 
+
 /* Kleines rundes Symbol oben rechts in der "Läuft gerade"-Karte */
 #laeuft {
   position: relative;
 }
- 
+
 .ecken-knopf {
   position: absolute;
   top: 12px;
@@ -835,15 +835,15 @@ select {
   background: rgba(0, 0, 0, 0.25);
   color: #ffffff;
 }
- 
+
 #teilen-dialog h2 {
   margin: 4px 0 8px;
 }
- 
+
 #teilen-box .hinweis {
   margin-top: 0;
 }
- 
+
 #teilen-link {
   display: block;
   padding: 10px 12px;
@@ -852,43 +852,43 @@ select {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
- 
+
 /* Abgelaufener Link: durchgestrichen */
 #teilen-link.abgelaufen {
   color: var(--text-leise);
   text-decoration: line-through;
 }
- 
+
 #teilen-gueltig {
   margin: 8px 0;
   font-size: 14px;
   font-weight: 600;
 }
- 
+
 #teilen-dauer {
   width: 100%;
   padding: 10px;
   background: var(--karte-hell);
 }
- 
+
 .teilen-knoepfe {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
- 
+
 .teilen-knoepfe button {
   padding: 10px 14px;
   font-size: 14px;
 }
- 
- 
+
+
 /* ---------- Geteilte Sammlung (teilen.html) ---------- */
 #teilen-suche {
   margin-bottom: 4px;
 }
- 
+
 .regal {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -896,7 +896,7 @@ select {
   margin-top: 14px;
   color: var(--text-leise);
 }
- 
+
 .regal-platte {
   display: flex;
   flex-direction: column;
@@ -907,7 +907,7 @@ select {
   font-weight: 400;
   text-align: left;
 }
- 
+
 /* Cover – oder eine gemalte Schallplatte als Platzhalter */
 .regal-cover {
   width: 100%;
@@ -920,17 +920,17 @@ select {
     repeating-radial-gradient(circle, #1b1b1b 0 1.5px, #0b0b0b 1.5px 3px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
- 
+
 .regal-platte strong {
   font-size: 15px;
   line-height: 1.25;
 }
- 
+
 .regal-platte span {
   font-size: 13px;
   color: var(--text-leise);
 }
- 
+
 #platte-dialog,
 #teilen-dialog {
   width: min(560px, calc(100% - 32px));
@@ -941,16 +941,16 @@ select {
   background: var(--karte);
   color: var(--text);
 }
- 
+
 #platte-dialog::backdrop,
 #teilen-dialog::backdrop {
   background: rgba(0, 0, 0, 0.65);
 }
- 
+
 #dialog-zu {
   margin: 0 0 8px;
 }
- 
+
 #dialog-cover {
   display: block;
   width: 220px;
@@ -959,29 +959,29 @@ select {
   border-radius: 14px;
   object-fit: cover;
 }
- 
+
 #dialog-titel {
   margin: 0;
   text-align: center;
 }
- 
+
 #dialog-kuenstler {
   margin: 4px 0 14px;
   color: var(--text-leise);
   text-align: center;
 }
- 
+
 #dialog-songs {
   padding: 0;
   list-style: none;
 }
- 
+
 #dialog-songs li {
   padding: 10px 0;
   border-top: 1px solid var(--karte-hell);
   white-space: pre-wrap;
 }
- 
+
 /* Umschalter "Apple Music | Spotify" im geteilten Plattenregal */
 .dienst-wahl {
   display: flex;
@@ -992,7 +992,7 @@ select {
   border-radius: 999px;
   background: var(--karte-hell);
 }
- 
+
 .dienst-wahl button {
   flex: 1;
   padding: 8px 10px;
@@ -1001,30 +1001,30 @@ select {
   color: var(--text-leise);
   font-size: 14px;
 }
- 
+
 .dienst-wahl button.aktiv {
   background: var(--akzent);
   color: #ffffff;
 }
- 
+
 #dialog-songs a {
   display: block;
 }
- 
- 
- 
+
+
+
 /* ---------- Barcode scannen ---------- */
 #scan-knopf {
   width: 100%;
   margin-bottom: 12px;
 }
- 
+
 #scanner {
   display: grid;
   gap: 10px;
   margin-bottom: 16px;
 }
- 
+
 /* Kamerabild mit Zielrahmen in der Mitte */
 .scan-rahmen {
   position: relative;
@@ -1033,18 +1033,18 @@ select {
   background: #000;
   aspect-ratio: 4 / 3;
 }
- 
+
 #scan-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
- 
+
 .scan-rahmen:has(#scan-video[hidden]) {
   display: none;
 }
- 
+
 /* Der rote Rahmen, in den der Strichcode soll – mit wandernder "Laserlinie" */
 .scan-rahmen::before,
 .scan-rahmen::after {
@@ -1054,7 +1054,7 @@ select {
   right: 12%;
   pointer-events: none;
 }
- 
+
 .scan-rahmen::before {
   top: 30%;
   bottom: 30%;
@@ -1062,7 +1062,7 @@ select {
   border-radius: 12px;
   box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
 }
- 
+
 .scan-rahmen::after {
   top: 50%;
   height: 2px;
@@ -1070,43 +1070,43 @@ select {
   box-shadow: 0 0 8px var(--akzent);
   animation: laser 1.6s ease-in-out infinite alternate;
 }
- 
+
 @keyframes laser {
   from { transform: translateY(-38px); }
   to   { transform: translateY(38px); }
 }
- 
+
 #scanner .hinweis {
   margin: 0;
 }
- 
+
 #scan-eingabe {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
- 
+
 #treffer li.scan-weiter {
   background: none;
   padding: 0;
 }
- 
+
 #treffer li.scan-weiter button {
   flex: 1;
 }
- 
- 
+
+
 /* ---------- Zufalls-Playlist ---------- */
 .playlist-einstellungen {
   display: grid;
   grid-template-columns: 1fr 1.6fr;
   gap: 10px;
 }
- 
+
 .playlist-einstellungen .ordner-feld {
   margin: 0;
 }
- 
+
 #playlist-songs {
   list-style: none;
   counter-reset: song;
@@ -1115,7 +1115,7 @@ select {
   background: var(--karte);
   overflow: hidden;
 }
- 
+
 #playlist-songs li {
   counter-increment: song;
   display: flex;
@@ -1124,11 +1124,11 @@ select {
   padding: 8px 12px;
   border-bottom: 1px solid var(--karte-hell);
 }
- 
+
 #playlist-songs li:last-child {
   border-bottom: none;
 }
- 
+
 #playlist-songs li::before {
   content: counter(song);
   width: 20px;
@@ -1136,41 +1136,96 @@ select {
   color: var(--text-leise);
   font-size: 13px;
 }
- 
+
 #playlist-songs img {
   width: 40px;
   height: 40px;
   border-radius: 6px;
   object-fit: cover;
 }
- 
+
 #playlist-songs .song-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
- 
+
 #playlist-songs .song-text strong,
 #playlist-songs .song-text span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
- 
+
 #playlist-songs .song-text span {
   font-size: 13px;
   color: var(--text-leise);
 }
- 
+
 .playlist-knoepfe {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   gap: 10px;
 }
- 
+
 .playlist-hilfe {
   margin-top: 14px;
   color: var(--text-leise);
   font-size: 14px;
 }
- 
+
+
+/* ---------- Songs & Texte (unter "Läuft gerade") ---------- */
+#texte-knopf {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#laeuft-texte {
+  width: 100%;
+  margin-top: 12px;
+  text-align: left;
+  font-size: 15px;
+}
+
+.texte-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: song;
+}
+
+.texte-liste li {
+  counter-increment: song;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.texte-song {
+  width: 100%;
+  padding: 11px 4px;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.texte-song::before {
+  content: counter(song) ".";
+  display: inline-block;
+  min-width: 2em;
+  opacity: 0.6;
+}
+
+.liedtext {
+  margin: 0 4px 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
